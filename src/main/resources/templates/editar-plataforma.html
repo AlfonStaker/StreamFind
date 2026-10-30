@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Editar plataforma - StreamFind</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 40px;
+            background: #080c14;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+        }
+
+        .contenedor {
+            max-width: 600px;
+            margin: auto;
+        }
+
+        .volver {
+            display: inline-block;
+            margin-bottom: 25px;
+            color: #93c5fd;
+            text-decoration: none;
+        }
+
+        .volver:hover {
+            text-decoration: underline;
+        }
+
+        .card {
+            background: #111722;
+            border: 1px solid #252d3a;
+            border-radius: 14px;
+            padding: 30px;
+        }
+
+        h1 {
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        .descripcion {
+            color: #9ca3af;
+            margin-bottom: 30px;
+        }
+
+        .campo {
+            margin-bottom: 20px;
+        }
+
+        .campo label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .campo input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #374151;
+            background: #1b2330;
+            color: white;
+            font-size: 15px;
+        }
+
+        .campo input:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        .preview {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .preview img {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+            background: white;
+            border-radius: 10px;
+            padding: 5px;
+        }
+
+        .preview span {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .acciones {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-guardar {
+            background: #2563eb;
+        }
+
+        .btn-guardar:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-cancelar {
+            background: #374151;
+        }
+
+        .btn-cancelar:hover {
+            background: #4b5563;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <a href="/admin/plataformas" class="volver">
+        ← Volver a plataformas
+    </a>
+
+    <div class="card">
+
+        <h1>Editar plataforma</h1>
+
+        <p class="descripcion">
+            Modifica la información de la plataforma.
+        </p>
+
+        <div class="preview">
+
+            <img
+                th:src="${plataforma.logo}"
+                th:alt="${plataforma.nombre}">
+
+            <span th:text="${plataforma.nombre}">
+                Netflix
+            </span>
+
+        </div>
+
+        <form
+            th:action="@{/admin/plataformas/editar}"
+            method="post">
+
+            <!-- ID de la plataforma -->
+            <input
+                type="hidden"
+                name="id"
+                th:value="${plataforma.id}">
+
+            <div class="campo">
+
+                <label for="nombre">
+                    Nombre
+                </label>
+
+                <input
+                    type="text"
+                    id="nombre"
+                    name="nombre"
+                    th:value="${plataforma.nombre}"
+                    required>
+
+            </div>
+
+            <div class="campo">
+
+                <label for="logo">
+                    Logo
+                </label>
+
+                <input
+                    type="text"
+                    id="logo"
+                    name="logo"
+                    th:value="${plataforma.logo}"
+                    required>
+
+            </div>
+
+            <div class="campo">
+
+                <label for="url">
+                    URL oficial
+                </label>
+
+                <input
+                    type="url"
+                    id="url"
+                    name="url"
+                    th:value="${plataforma.url}"
+                    required>
+
+            </div>
+
+            <!-- Mantener estado actual -->
+            <input
+                type="hidden"
+                name="activa"
+                th:value="${plataforma.activa}">
+
+            <div class="acciones">
+
+                <button
+                    type="submit"
+                    class="btn btn-guardar">
+                    Guardar cambios
+                </button>
+
+                <a
+                    href="/admin/plataformas"
+                    class="btn btn-cancelar">
+                    Cancelar
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>StreamFind - Inicio</title>
+
+    <link rel="stylesheet"
+          th:href="@{/home.css}">
+
+    <link rel="stylesheet" th:href="@{/profile-menu.css}">
+</head>
+
+<body>
+
+    <!-- NAVBAR-->
+
+    <header class="navbar">
+
+        <div class="navbar-left">
+
+            <a href="/home" class="logo">
+
+                <span class="logo-icon">▶</span>
+
+                <span>
+                    Stream<span class="logo-blue">Find</span>
+                </span>
+
+            </a>
+
+            <nav class="nav-links">
+                <a href="/home" class="active">
+                    Inicio
+                </a>
+
+                <a href="/explorar">
+                    Explorar
+                </a>
+
+                <a href="/comparar">
+                    Comparar planes
+                </a>
+
+                <a href="/favoritos">
+                    Mis favoritos
+                </a>
+
+            </nav>
+
+        </div>
+
+
+        <div class="navbar-right">
+            <a href="/ayuda" class="help-nav-link">☏ Obtener ayuda</a>
+            <a th:if="${session.usuarioRol == 'ADMIN'}"
+               href="/admin/plataformas" class="admin-link">Administración</a>
+
+            <details class="profile-menu">
+                <summary aria-label="Abrir menú del perfil">
+                    <span class="profile-avatar"
+                          th:text="${session.usuarioNombre != null and !#strings.isEmpty(session.usuarioNombre) ? #strings.toUpperCase(#strings.substring(session.usuarioNombre, 0, 1)) : 'U'}">U</span>
+                    <span th:text="${session.usuarioNombre != null ? session.usuarioNombre : 'Usuario'}">Usuario</span>
+                    <span class="profile-chevron">▾</span>
+                </summary>
+                <div class="profile-dropdown">
+                    <a href="/perfil">Configuración de perfil</a>
+                    <a href="/logout" class="dropdown-logout">Cerrar sesión</a>
+                </div>
+            </details>
+        </div>
+
+    </header>
+
+
+    <!-- CONTENIDO PRINCIPAL-->
+
+    <main>
+
+        <section class="hero">
+
+            <div class="hero-content">
+
+                <h1>
+                    Todas tus series y películas
+                    <span>en un solo lugar</span>
+                </h1>
+
+                <p>
+                    Encuentra dónde ver tu contenido favorito
+                    entre las principales plataformas de streaming.
+                </p>
+
+
+                <!--  BUSCADOR -->
+
+                <form
+                    class="search-box"
+                    action="/buscar"
+                    method="get">
+
+                    <div class="search-input-container">
+
+                        <span class="search-icon"></span>
+
+                        <input
+                            type="text"
+                            name="query"
+                            placeholder="Buscar películas, series..."
+                            autocomplete="off">
+
+                    </div>
+
+                    <button type="submit">
+                        Buscar
+                    </button>
+
+                </form>
+
+
+                <!-- PLATAFORMAS-->
+
+                <div class="platform-filters">
+
+                <!-- Cuando existen plataformas -->
+
+                <div th:if="${!plataformas.isEmpty()}">
+
+                    <button
+                        type="button"
+                        class="platform-filter active todas-btn">
+                        Todas
+                    </button>
+
+                    <button
+                            th:each="plataforma : ${plataformas}"
+                            type="button"
+                            class="platform-filter">
+
+                        <span class="platform-logo-box">
+                            <img
+                                th:src="${plataforma.logo}"
+                                th:alt="${plataforma.nombre}"
+                                class="platform-logo">
+                        </span>
+
+                        <span th:text="${plataforma.nombre}">
+                            Netflix
+                        </span>
+
+                    </button>
+
+                </div>
+
+                <!-- Cuando no existen plataformas -->
+
+                <div
+                        th:if="${plataformas.isEmpty()}"
+                        class="platforms-error">
+
+                    No se pudieron cargar las plataformas disponibles.
+
+                </div>
+
+            </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- SECCIÓN INFORMATIVA-->
+
+        <section class="info-section">
+
+            <h2>
+                Explora tus plataformas favoritas
+            </h2>
+
+            <p>
+                Busca una película o serie y descubre
+                dónde puedes encontrarla.
+            </p>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>

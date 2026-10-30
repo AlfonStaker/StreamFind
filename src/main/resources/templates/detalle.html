@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title th:text="${titulo} + ' - StreamFind'">
+        Detalle - StreamFind
+    </title>
+
+    <style>
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #080c14;
+        color: #ffffff;
+        min-height: 100vh;
+    }
+
+    .detalle-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 40px 30px 70px;
+    }
+
+    /* Botón volver */
+
+    .volver {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 35px;
+        color: #ffffff;
+        text-decoration: none;
+        font-size: 15px;
+        transition: 0.2s;
+    }
+
+    .volver:hover {
+        color: #3b82f6;
+    }
+
+    /* Tarjeta principal */
+
+    .detalle {
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 50px;
+        background: #111722;
+        border: 1px solid #202938;
+        border-radius: 18px;
+        padding: 35px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Poster */
+
+    .poster {
+        width: 100%;
+        max-width: 300px;
+        border-radius: 14px;
+        display: block;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Información */
+
+    .informacion {
+        padding-top: 5px;
+    }
+
+    .informacion h1 {
+        margin: 0 0 15px;
+        font-size: 38px;
+        line-height: 1.15;
+    }
+
+    .meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #aab3c2;
+        font-size: 16px;
+        margin-bottom: 38px;
+    }
+
+    /* Plataformas */
+
+    .plataformas-titulo {
+        margin: 0 0 20px;
+        font-size: 24px;
+    }
+
+    .plataformas {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+    }
+
+    .plataforma {
+        width: 110px;
+        min-height: 125px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 12px;
+        background: #181f2b;
+        border: 1px solid #293344;
+        border-radius: 14px;
+        color: #ffffff;
+        text-decoration: none;
+        transition:
+            transform 0.2s,
+            border-color 0.2s,
+            background 0.2s;
+    }
+
+    .plataforma:hover {
+        transform: translateY(-4px);
+        border-color: #3b82f6;
+        background: #202a3a;
+    }
+
+    .plataforma-logo {
+        width: 62px;
+        height: 62px;
+        object-fit: contain;
+        border-radius: 12px;
+        background: #ffffff;
+        padding: 6px;
+    }
+
+    .plataforma span {
+        font-size: 14px;
+        text-align: center;
+    }
+
+    /* Sin disponibilidad */
+
+    .sin-plataformas {
+        display: inline-block;
+        margin: 0;
+        padding: 15px 18px;
+        background: #181f2b;
+        border: 1px solid #293344;
+        border-radius: 10px;
+        color: #aab3c2;
+        line-height: 1.5;
+    }
+
+    /* Atribución */
+
+    .atribucion {
+        margin-top: 25px;
+        color: #737d8e;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+
+    /* Información detallada */
+    .seccion-detalle {
+        margin-top: 30px;
+        padding-top: 25px;
+        border-top: 1px solid #293344;
+    }
+
+    .seccion-detalle h2 {
+        margin: 0 0 15px;
+        font-size: 24px;
+    }
+
+    .sinopsis {
+        color: #c5cedc;
+        line-height: 1.7;
+        max-width: 850px;
+    }
+
+    .datos-detalle {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 18px;
+    }
+
+    .dato {
+        background: #181f2b;
+        border: 1px solid #293344;
+        border-radius: 10px;
+        padding: 10px 14px;
+        color: #c5cedc;
+    }
+
+    .generos {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 14px;
+    }
+
+    .genero {
+        background: #202a3a;
+        color: #93c5fd;
+        border-radius: 999px;
+        padding: 7px 12px;
+        font-size: 13px;
+    }
+
+    .reparto {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+        gap: 15px;
+    }
+
+    .actor {
+        background: #181f2b;
+        border: 1px solid #293344;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .actor img {
+        width: 100%;
+        height: 190px;
+        object-fit: cover;
+        display: block;
+        background: #0f1520;
+    }
+
+    .actor-sin-foto {
+        height: 190px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #737d8e;
+        background: #0f1520;
+        font-size: 13px;
+    }
+
+    .actor-info {
+        padding: 12px;
+    }
+
+    .actor-nombre {
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    .actor-personaje {
+        color: #9ca3af;
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
+    /* Responsive */
+
+    @media (max-width: 800px) {
+
+        .detalle-container {
+            padding: 25px 18px 50px;
+        }
+
+        .detalle {
+            grid-template-columns: 1fr;
+            gap: 30px;
+            padding: 25px;
+        }
+
+        .poster {
+            max-width: 240px;
+            margin: 0 auto;
+        }
+
+        .informacion h1 {
+            font-size: 30px;
+        }
+
+    }
+
+    @media (max-width: 500px) {
+
+        .detalle {
+            padding: 20px;
+        }
+
+        .informacion h1 {
+            font-size: 26px;
+        }
+
+        .plataformas {
+            gap: 12px;
+        }
+
+        .plataforma {
+            width: 100px;
+        }
+
+    }
+
+</style>
+</head>
+
+<body>
+
+<div class="detalle-container">
+
+    <a href="/home" class="volver">
+        ← Volver al inicio
+    </a>
+
+    <div class="detalle">
+
+        <!-- Poster -->
+        <div>
+            <img
+                th:if="${poster != null}"
+                th:src="${poster}"
+                th:alt="${titulo}"
+                class="poster">
+        </div>
+
+        <!-- Información -->
+        <div class="informacion">
+
+            <h1 th:text="${titulo}">
+                Título
+            </h1>
+
+            <div class="meta">
+                <span th:text="${tipo}">
+                    Película
+                </span>
+
+                <span th:if="${anio != null}">
+                    ·
+                    <span th:text="${anio}">
+                        2025
+                    </span>
+                </span>
+            </div>
+
+            <div class="seccion-detalle" th:if="${detalleTmdb != null}">
+                <h2>Información</h2>
+
+                <p class="sinopsis"
+                   th:text="${detalleTmdb.sinopsis != null and !#strings.isEmpty(detalleTmdb.sinopsis) ? detalleTmdb.sinopsis : 'Sin sinopsis disponible.'}">
+                    Sinopsis del contenido.
+                </p>
+
+                <div class="datos-detalle">
+                    <span class="dato" th:if="${detalleTmdb.fechaEstreno != null and !#strings.isEmpty(detalleTmdb.fechaEstreno)}">
+                        Estreno: <strong th:text="${detalleTmdb.fechaEstreno}">2025-01-01</strong>
+                    </span>
+
+                    <span class="dato" th:if="${detalleTmdb.duracion != null and detalleTmdb.duracion > 0}">
+                        Duración: <strong th:text="${detalleTmdb.duracion + ' min'}">120 min</strong>
+                    </span>
+
+                    <span class="dato" th:if="${detalleTmdb.temporadas != null and detalleTmdb.temporadas > 0}">
+                        Temporadas: <strong th:text="${detalleTmdb.temporadas}">5</strong>
+                    </span>
+
+                    <span class="dato">
+                        ★ <strong th:text="${#numbers.formatDecimal(detalleTmdb.calificacion, 1, 1)}">8.5</strong>
+                    </span>
+                </div>
+
+                <div class="generos" th:if="${detalleTmdb.generos != null and !detalleTmdb.generos.isEmpty()}">
+                    <span class="genero" th:each="genero : ${detalleTmdb.generos}" th:text="${genero}">Drama</span>
+                </div>
+            </div>
+
+            <div class="seccion-detalle" th:if="${reparto != null and !reparto.isEmpty()}">
+                <h2>Reparto principal</h2>
+
+                <div class="reparto">
+                    <div class="actor" th:each="actor : ${reparto}">
+                        <img th:if="${actor.foto != null}"
+                             th:src="${actor.foto}"
+                             th:alt="${actor.nombre}">
+                        <div class="actor-sin-foto" th:if="${actor.foto == null}">
+                            Sin fotografía
+                        </div>
+
+                        <div class="actor-info">
+                            <div class="actor-nombre" th:text="${actor.nombre}">Actor</div>
+                            <div class="actor-personaje" th:text="${actor.personaje}">Personaje</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h2 class="plataformas-titulo">
+                Disponible en Perú
+            </h2>
+
+            <!-- Plataformas disponibles -->
+            <div
+                class="plataformas"
+                th:if="${!plataformas.isEmpty()}">
+
+                <a
+                    th:each="plataforma : ${plataformas}"
+                    th:href="${plataforma.url}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="plataforma">
+
+                    <img
+                        th:src="${plataforma.logo}"
+                        th:alt="${plataforma.nombre}"
+                        class="plataforma-logo">
+
+                    <span th:text="${plataforma.nombre}">
+                        Netflix
+                    </span>
+
+                </a>
+
+            </div>
+
+            <!-- Sin plataformas -->
+            <p
+                class="sin-plataformas"
+                th:if="${plataformas.isEmpty()}">
+
+                Este título no está disponible actualmente en plataformas de Perú
+
+            </p>
+            <form action="/favoritos/agregar" method="post" style="margin-top:20px;">
+                <input type="hidden" name="tmdbId" th:value="${id}">
+                <input type="hidden" name="titulo" th:value="${titulo}">
+                <input type="hidden" name="tipo" th:value="${tipo}">
+                <input type="hidden" name="poster" th:value="${poster}">
+                <button type="submit" style="padding:10px 16px;border:0;border-radius:8px;background:#2563eb;color:white;cursor:pointer;">
+                    ★ Agregar a favoritos
+                </button>
+            </form>
+
+            <p class="atribucion">
+                Disponibilidad de plataformas proporcionada mediante datos de JustWatch.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

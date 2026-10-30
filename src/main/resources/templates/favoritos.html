@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Favoritos - StreamFind</title>
+    <link rel="stylesheet" th:href="@{/home.css}">
+    <style>
+        body { background: #080c14; color: white; font-family: Arial, sans-serif; margin: 0; padding: 40px; }
+        .contenedor { max-width: 1200px; margin: auto; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 25px; margin-top: 25px; }
+        .card { background: #151a22; border-radius: 12px; overflow: hidden; padding-bottom: 15px; text-align: center; }
+        .card img { width: 100%; height: 260px; object-fit: cover; }
+        .card h3 { font-size: 16px; margin: 10px 10px 5px 10px; }
+        .btn-eliminar { background: #dc2626; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; margin-top: 10px; }
+        .btn-eliminar:hover { background: #b91c1c; }
+        .volver { color: #93c5fd; text-decoration: none; display: inline-block; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+<div class="contenedor">
+    <a href="/home" class="volver">&larr; Volver al inicio</a>
+    <h1>Mi Lista de Favoritos</h1>
+
+    <div th:if="${favoritos.isEmpty()}" style="color: #aaa; margin-top: 30px;">
+        <p>Aún no tienes títulos guardados en tus favoritos.</p>
+    </div>
+
+    <div class="grid" th:if="${!favoritos.isEmpty()}">
+        <div class="card" th:each="fav : ${favoritos}">
+            <img th:if="${fav.poster != null}" th:src="${fav.poster}" th:alt="${fav.titulo}">
+            <h3 th:text="${fav.titulo}">Título</h3>
+            
+            <form action="/favoritos/eliminar" method="POST" onsubmit="return confirm('¿Deseas quitar este título de favoritos?');">
+                <input type="hidden" name="tmdbId" th:value="${fav.tmdbId}">
+                <button type="submit" class="btn-eliminar">Quitar</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

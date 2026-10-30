@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamFind - Comparar planes</title>
+    <link rel="stylesheet" th:href="@{/home.css}">
+    <link rel="stylesheet" th:href="@{/comparar.css}">
+    <link rel="stylesheet" th:href="@{/profile-menu.css}">
+</head>
+<body>
+<header class="navbar">
+    <div class="navbar-left">
+        <a href="/home" class="logo"><span class="logo-icon">▶</span><span>Stream<span class="logo-blue">Find</span></span></a>
+        <nav class="nav-links">
+            <a href="/home">Inicio</a>
+            <a href="/explorar">Explorar</a>
+            <a href="/comparar" class="active">Comparar planes</a>
+            <a href="/favoritos">Mis favoritos</a>
+        </nav>
+    </div>
+    <div class="navbar-right">
+            <a href="/ayuda" class="help-nav-link">☏ Obtener ayuda</a>
+            <a th:if="${session.usuarioRol == 'ADMIN'}"
+               href="/admin/plataformas" class="admin-link">Administración</a>
+
+            <details class="profile-menu">
+                <summary aria-label="Abrir menú del perfil">
+                    <span class="profile-avatar"
+                          th:text="${session.usuarioNombre != null and !#strings.isEmpty(session.usuarioNombre) ? #strings.toUpperCase(#strings.substring(session.usuarioNombre, 0, 1)) : 'U'}">U</span>
+                    <span th:text="${session.usuarioNombre != null ? session.usuarioNombre : 'Usuario'}">Usuario</span>
+                    <span class="profile-chevron">▾</span>
+                </summary>
+                <div class="profile-dropdown">
+                    <a href="/perfil">Configuración de perfil</a>
+                    <a href="/logout" class="dropdown-logout">Cerrar sesión</a>
+                </div>
+            </details>
+        </div>
+</header>
+
+<main class="compare-page">
+    <section class="page-heading">
+        <h1>Comparar plataformas</h1>
+        <p>Compara los planes y precios en soles para Perú.</p>
+    </section>
+
+    <section class="platform-picker">
+        <div class="picker-caption">Selecciona de 2 a 4 plataformas para comparar.</div>
+        <form action="/comparar" method="get" id="compareForm">
+            <div class="platform-options">
+                <label class="platform-chip" th:each="plat : ${todasLasPlataformas}">
+                    <input type="checkbox" name="ids" th:value="${plat.id}"
+                           th:checked="${plataformasSeleccionadas != null and plataformasSeleccionadas.![id].contains(plat.id)}">
+                    <span class="platform-mark" th:text="${#strings.substring(plat.nombre,0,1)}">N</span>
+                    <span th:text="${plat.nombre}">Netflix</span>
+                </label>
+            </div>
+            <button type="submit" class="primary-button">Comparar selección</button>
+        </form>
+    </section>
+
+    <div th:if="${error}" class="notice error-notice" th:text="${error}"></div>
+
+    <section th:if="${comparacionValida}" class="comparison-content">
+        <div class="comparison-grid">
+            <article class="platform-column" th:each="plat : ${plataformasSeleccionadas}">
+                <header class="platform-column-header">
+                    <div class="platform-logo" th:if="${plat.logo != null and !#strings.isEmpty(plat.logo)}">
+                        <img th:src="${plat.logo}" th:alt="${plat.nombre}">
+                    </div>
+                    <div class="platform-logo platform-logo-fallback" th:if="${plat.logo == null or #strings.isEmpty(plat.logo)}"
+                         th:text="${#strings.substring(plat.nombre,0,1)}">N</div>
+                    <div class="platform-heading-text">
+                        <h2 th:text="${plat.nombre}">Netflix</h2>
+                        <p th:if="${!planesPorPlataforma.get(plat.id).isEmpty()}">
+                            desde S/ <strong th:text="${#numbers.formatDecimal(resumenPorPlataforma.get(plat.id).get('minimo'),1,2)}">18.90</strong>/mes
+                        </p>
+                        <p th:if="${planesPorPlataforma.get(plat.id).isEmpty()}">Sin planes registrados</p>
+                    </div>
+                </header>
+
+                <div class="plans-list" th:if="${!planesPorPlataforma.get(plat.id).isEmpty()}">
+                    <div class="plan-item" th:each="plan : ${planesPorPlataforma.get(plat.id)}"
+                         th:classappend="${precioMinimoGlobal != null and plan.precio.compareTo(precioMinimoGlobal) == 0 ? ' cheapest-plan' : ''}">
+                        <span class="cheapest-label" th:if="${precioMinimoGlobal != null and plan.precio.compareTo(precioMinimoGlobal) == 0}">★ Opción más económica</span>
+                        <div class="plan-line">
+                            <span class="plan-name" th:text="${plan.nombre}">Básico</span>
+                            <strong class="plan-price">S/ <span th:text="${#numbers.formatDecimal(plan.precio,1,2)}">18.90</span></strong>
+                        </div>
+                        <div class="plan-features">
+                            <span><span class="feature-icon">▣</span> Características no registradas</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="no-plans" th:if="${planesPorPlataforma.get(plat.id).isEmpty()}">
+                    Esta plataforma aún no tiene planes registrados.
+                </div>
+                <a class="official-button" th:if="${plat.url != null and !#strings.isEmpty(plat.url)}"
+                   th:href="${plat.url}" target="_blank" rel="noopener noreferrer">Ir al sitio oficial <span>↗</span></a>
+                <span class="official-button official-disabled" th:if="${plat.url == null or #strings.isEmpty(plat.url)}">Sitio oficial no registrado</span>
+            </article>
+        </div>
+
+        <section class="summary-panel">
+            <h2>Resumen comparativo</h2>
+            <div class="table-scroll">
+                <table class="summary-table">
+                    <thead>
+                    <tr>
+                        <th>Característica</th>
+                        <th th:each="plat : ${plataformasSeleccionadas}" th:text="${plat.nombre}">Netflix</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <th>Precio mínimo (S/)</th>
+                        <td th:each="plat : ${plataformasSeleccionadas}"
+                            th:text="${planesPorPlataforma.get(plat.id).isEmpty() ? '—' : 'S/ ' + #numbers.formatDecimal(resumenPorPlataforma.get(plat.id).get('minimo'),1,2)}">S/ 18.90</td>
+                    </tr>
+                    <tr>
+                        <th>Precio máximo (S/)</th>
+                        <td th:each="plat : ${plataformasSeleccionadas}"
+                            th:text="${planesPorPlataforma.get(plat.id).isEmpty() ? '—' : 'S/ ' + #numbers.formatDecimal(resumenPorPlataforma.get(plat.id).get('maximo'),1,2)}">S/ 49.90</td>
+                    </tr>
+                    <tr>
+                        <th>Calidad máxima</th>
+                        <td th:each="plat : ${plataformasSeleccionadas}">No registrada</td>
+                    </tr>
+                    <tr>
+                        <th>Pantallas simultáneas</th>
+                        <td th:each="plat : ${plataformasSeleccionadas}">No registrado</td>
+                    </tr>
+                    <tr>
+                        <th>Plan con anuncios</th>
+                        <td th:each="plat : ${plataformasSeleccionadas}">No registrado</td>
+                    </tr>
+                    <tr>
+                        <th>Cantidad de planes</th>
+                        <td th:each="plat : ${plataformasSeleccionadas}" th:text="${resumenPorPlataforma.get(plat.id).get('cantidad')}">3</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="data-note">Las características técnicas se mostrarán cuando estén registradas en el sistema.</p>
+        </section>
+    </section>
+
+    <section th:if="${!comparacionValida and (error == null)}" class="empty-state">
+        <div class="empty-icon">⇄</div>
+        <h2>Comienza tu comparación</h2>
+        <p>Selecciona de 2 a 4 plataformas arriba para ver sus planes y precios lado a lado.</p>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <div class="footer-brand"><span class="logo-icon">▶</span><strong>StreamFind</strong></div>
+    <p>Encuentra dónde ver tus películas y series favoritas en las plataformas de streaming disponibles en Perú.</p>
+    <small>© 2026 StreamFind. Datos de planes registrados en la plataforma.</small>
+</footer>
+</body>
+</html>

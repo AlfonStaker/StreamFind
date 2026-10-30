@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>StreamFind - Resultados</title>
+
+    <link rel="stylesheet"
+          th:href="@{/home.css}">
+
+    <style>
+
+        .resultados-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .resultado-titulo {
+            margin-bottom: 30px;
+        }
+
+        .resultado-titulo h1 {
+            margin-bottom: 8px;
+        }
+
+        .resultado-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fill, minmax(180px, 1fr));
+            gap: 25px;
+        }
+
+        .resultado-card {
+            background: #151a22;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+
+        .resultado-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .resultado-poster {
+            width: 100%;
+            height: 270px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .resultado-info {
+            padding: 15px;
+        }
+
+        .resultado-info h3 {
+            margin: 0 0 8px 0;
+        }
+
+        .resultado-meta {
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        .sin-poster {
+            height: 270px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #252b35;
+            color: #888;
+        }
+
+        .sin-resultados {
+            text-align: center;
+            padding: 60px 20px;
+            color: #aaa;
+        }
+
+        .generos-filtro {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px; /* Modificado */
+        }
+
+        .generos-filtro > span {
+            color: #aaa;
+            margin-right: 5px;
+        }
+
+        .genero-btn {
+            padding: 8px 14px;
+            border-radius: 20px;
+            background: #252b35;
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .filtro-plataformas {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center; /* Modificado */
+            gap: 10px;
+            margin-bottom: 10px; /* Modificado */
+        }
+
+        .plataforma-checkbox {
+            position: relative;
+        }
+
+        .plataforma-checkbox input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .plataforma-checkbox label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 20px;
+            background: #252b35;
+            color: #fff;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .plataforma-checkbox label:hover {
+            background: #343c49;
+        }
+
+        .plataforma-checkbox input:checked + label {
+            background: #2563eb;
+        }
+
+        .plataforma-logo-filtro {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+            border-radius: 4px;
+            background: #fff;
+        }
+
+        .genero-btn:hover {
+            background: #343c49;
+        }
+
+        .genero-btn.activo {
+            background: #2563eb;
+        }
+
+        .volver-resultados {
+            display: inline-block;
+            margin-top: 12px;
+        }
+
+        .detalle-btn {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            background: #2563eb;
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .detalle-btn:hover {
+            background: #1d4ed8;
+        }
+
+        /* ESTILOS PARA EL ORDENAMIENTO (HU-16) */
+        .filtros-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: #111722;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #252d3a;
+        }
+        
+        .orden-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .orden-container select {
+            padding: 8px 14px;
+            border-radius: 8px;
+            background: #252b35;
+            color: #fff;
+            border: 1px solid #343c49;
+            font-size: 14px;
+            outline: none;
+            cursor: pointer;
+        }
+
+    </style>
+
+    <link rel="stylesheet" th:href="@{/profile-menu.css}">
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="navbar-left">
+
+        <a href="/home" class="logo">
+            <span class="logo-icon">▶</span>
+
+            <span>
+                Stream<span class="logo-blue">Find</span>
+            </span>
+        </a>
+
+        <nav class="nav-links">
+
+            <a href="/home">
+                Inicio
+            </a>
+
+            <a href="/explorar">
+                Explorar
+            </a>
+
+            <a href="#">
+                Comparar planes
+            </a>
+
+        </nav>
+
+    </div>
+
+    <div class="navbar-right">
+            <a href="/ayuda" class="help-nav-link">☏ Obtener ayuda</a>
+            <a th:if="${session.usuarioRol == 'ADMIN'}"
+               href="/admin/plataformas" class="admin-link">Administración</a>
+
+            <details class="profile-menu">
+                <summary aria-label="Abrir menú del perfil">
+                    <span class="profile-avatar"
+                          th:text="${session.usuarioNombre != null and !#strings.isEmpty(session.usuarioNombre) ? #strings.toUpperCase(#strings.substring(session.usuarioNombre, 0, 1)) : 'U'}">U</span>
+                    <span th:text="${session.usuarioNombre != null ? session.usuarioNombre : 'Usuario'}">Usuario</span>
+                    <span class="profile-chevron">▾</span>
+                </summary>
+                <div class="profile-dropdown">
+                    <a href="/perfil">Configuración de perfil</a>
+                    <a href="/logout" class="dropdown-logout">Cerrar sesión</a>
+                </div>
+            </details>
+        </div>
+
+</header>
+
+
+<main>
+
+    <div class="resultados-container">
+
+        <div class="resultado-titulo">
+
+            <h1>
+                Resultados para:
+
+                <span
+                        th:text="'&quot;' + ${query} + '&quot;'">
+                    "Batman"
+                </span>
+
+            </h1>
+
+            <p>
+                Películas y series encontradas en TMDB.
+            </p>
+
+        </div>
+
+        <!-- CONTENEDOR CENTRAL DE FILTROS Y ORDENAMIENTO (HU-16) -->
+        <div class="filtros-container">
+            <!-- Filtro por género -->
+            <div class="generos-filtro">
+                <span>Filtrar por género:</span>
+                <a th:href="@{/buscar(query=${query}, orden=${ordenSeleccionado})}"
+                   class="genero-btn"
+                   th:classappend="${generoSeleccionado == null} ? ' activo' : ''">
+                    Todos
+                </a>
+                <a th:each="genero : ${generos}"
+                   th:href="@{/buscar(query=${query}, genero=${genero.id}, orden=${ordenSeleccionado})}"
+                   class="genero-btn"
+                   th:classappend="${generoSeleccionado == genero.id} ? ' activo' : ''"
+                   th:text="${genero.nombre}">
+                    Acción
+                </a>
+            </div>
+
+            <!-- Filtro por plataforma y Ordenamiento -->
+            <form class="filtro-plataformas" method="get" action="/buscar" style="display: flex; justify-content: space-between; width: 100%;">
+                
+                <input type="hidden" name="query" th:value="${query}">
+                <input type="hidden" name="genero" th:if="${generoSeleccionado != null}" th:value="${generoSeleccionado}">
+
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <span>Filtrar por plataforma:</span>
+                    <div class="plataforma-checkbox" th:each="plataforma : ${plataformasDisponibles}">
+                        <input type="checkbox" name="plataformas" th:value="${plataforma.id}" th:id="'plataforma-' + ${plataforma.id}" th:checked="${plataformasSeleccionadas != null and plataformasSeleccionadas.contains(plataforma.id)}">
+                        <label th:for="'plataforma-' + ${plataforma.id}">
+                            <img th:src="${plataforma.logo}" th:alt="${plataforma.nombre}" class="plataforma-logo-filtro">
+                            <span th:text="${plataforma.nombre}">Netflix</span>
+                        </label>
+                    </div>
+                    <button type="submit" class="genero-btn">Aplicar filtro</button>
+                </div>
+
+                <!-- Ordenamiento (HU-16) -->
+                <div class="orden-container">
+                    <label for="orden" style="color: #aaa;">Ordenar por:</label>
+                    <select name="orden" id="orden" onchange="this.form.submit()">
+                        <option value="relevancia" th:selected="${ordenSeleccionado == 'relevancia'}">Relevancia</option>
+                        <option value="anio" th:selected="${ordenSeleccionado == 'anio'}">Año de estreno</option>
+                        <option value="calificacion" th:selected="${ordenSeleccionado == 'calificacion'}">Mejor Calificación</option>
+                    </select>
+                </div>
+            </form>
+        </div>
+
+        <!-- Resultados encontrados -->
+
+        <div
+                class="resultado-grid"
+                th:if="${!resultados.isEmpty()}">
+
+            <div
+                    class="resultado-card"
+                    th:each="resultado : ${resultados}">
+
+                <!-- Poster -->
+
+                <img
+                        class="resultado-poster"
+                        th:if="${resultado.poster != null}"
+                        th:src="${resultado.poster}"
+                        th:alt="${resultado.titulo}">
+
+                <div
+                        class="sin-poster"
+                        th:if="${resultado.poster == null}">
+
+                    Sin imagen
+
+                </div>
+
+
+                <!-- Información -->
+
+                <div class="resultado-info">
+
+                    <h3
+                            th:text="${resultado.titulo}">
+                        Batman
+                    </h3>
+
+                    <div class="resultado-meta">
+
+                        <span
+                                th:text="${resultado.tipo}">
+                            Película
+                        </span>
+
+                        <span
+                                th:if="${resultado.anio != ''}">
+                            •
+                        </span>
+
+                        <span
+                                th:text="${resultado.anio}">
+                            2005
+                        </span>
+                        
+                        <!-- Mostramos la calificación para que se vea el ordenamiento -->
+                        <span th:if="${resultado.voteAverage != null}">
+                            • ★ <span th:text="${resultado.voteAverage}"></span>
+                        </span>
+
+                    </div>
+
+                    <a
+                            class="detalle-btn"
+                            th:href="@{/detalle(
+                                id=${resultado.id},
+                                tipo=${resultado.tipo},
+                                titulo=${resultado.titulo},
+                                anio=${resultado.anio},
+                                poster=${resultado.poster}
+                            )}">
+                        Ver detalles
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- No hay resultados -->
+
+        <div
+                class="sin-resultados"
+                th:if="${resultados.isEmpty()
+                        and generoSeleccionado == null
+                        and (plataformasSeleccionadas == null
+                            or plataformasSeleccionadas.isEmpty())}">
+
+            <h2>
+                No encontramos resultados
+            </h2>
+
+            <p>
+                Intenta buscar con otro título.
+            </p>
+
+        </div>
+
+        <div
+                class="sin-resultados"
+                th:if="${resultados.isEmpty()
+                        and plataformasSeleccionadas != null
+                        and !plataformasSeleccionadas.isEmpty()}">
+
+            <h2>
+                No hay resultados para las plataformas seleccionadas
+            </h2>
+
+            <p>
+                No encontramos títulos disponibles en las plataformas seleccionadas.
+            </p>
+
+            <a
+                    th:href="@{/buscar(query=${query})}"
+                    class="genero-btn volver-resultados">
+                Ver todos los resultados
+            </a>
+
+        </div>
+
+        <!-- No hay resultados para el género seleccionado -->
+
+        <div
+                class="sin-resultados"
+                th:if="${resultados.isEmpty() and generoSeleccionado != null}">
+
+            <h2>
+                No hay resultados para este género
+            </h2>
+
+            <p>
+                No encontramos resultados de este género para
+                "<span th:text="${query}">Batman</span>".
+            </p>
+
+            <a
+                    th:href="@{/buscar(query=${query})}"
+                    class="genero-btn volver-resultados">
+                Ver todos los resultados
+            </a>
+
+        </div>
+        
+    </div>
+
+</main>
+
+</body>
+
+</html>

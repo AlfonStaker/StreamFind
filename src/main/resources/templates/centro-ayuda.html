@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Centro de ayuda - StreamFind</title>
+<link rel="stylesheet" th:href="@{/profile-menu.css}"><link rel="stylesheet" th:href="@{/soporte.css}">
+</head>
+<body>
+<header class="navbar">
+    <a href="/home" class="brand">
+        <span class="brand-icon">▶</span> Stream<span>Find</span></a>
+        <nav><a href="/home">Inicio</a>
+            <a href="/explorar">Explorar</a>
+            <a href="/comparar">Comparar planes</a>
+            <a href="/favoritos">Mis favoritos</a>
+        </nav>
+        <div class="nav-right">
+            <a class="help-current" href="/ayuda">☏ Obtener ayuda</a>
+            <details class="profile-menu"><summary>
+                <span class="profile-avatar" th:text="${session.usuarioNombre != null and !#strings.isEmpty(session.usuarioNombre) ? #strings.toUpperCase(#strings.substring(session.usuarioNombre,0,1)) : 'U'}">U</span>
+                <span th:text="${session.usuarioNombre != null ? session.usuarioNombre : 'Usuario'}">Usuario</span>
+                <span>▾</span>
+            </summary>
+            <div class="profile-dropdown">
+                <a href="/perfil">Configuración de perfil</a>
+                    <a th:if="${session.usuarioRol == 'ADMIN'}" href="/admin/reportes">Administrar reportes</a>
+                    <a href="/logout">Cerrar sesión</a>
+                </div>
+            </details>
+            </div>
+            </header>
+<main class="support-wrap"><section class="help-hero"><span class="eyebrow">STREAMFIND · SOPORTE</span><h1>¿Cómo podemos ayudarte?</h1><p>Encuentra respuestas rápidas o envíanos una solicitud de soporte.</p><input id="faqSearch" type="search" placeholder="Escribe una pregunta, un tema o un problema…" aria-label="Buscar preguntas frecuentes"></section>
+<div class="notice success" th:if="${exito}" th:text="${exito}"></div><div class="notice error" th:if="${error}" th:text="${error}"></div>
+<section class="faq-section"><h2>Preguntas frecuentes</h2><p class="muted">Explora los temas más consultados.</p><div class="faq-grid">
+<details class="faq-item">
+    <summary>¿Qué es StreamFind?</summary>
+    <p>StreamFind centraliza la búsqueda de películas y series para ayudarte a descubrir en qué plataformas de streaming están disponibles. No alojamos ni reproducimos el contenido.</p>
+</details>
+<details class="faq-item">
+    <summary>¿Cómo busco una película o serie?</summary>
+    <p>Ve a Inicio o Explorar, escribe el título en el buscador y revisa los resultados disponibles.</p>
+</details>
+<details class="faq-item">
+    <summary>¿La disponibilidad puede cambiar?</summary>
+    <p>Sí. Los catálogos y las condiciones de las plataformas pueden cambiar según la fecha y la región. Confirma la disponibilidad en el servicio correspondiente.</p>
+</details>
+<details class="faq-item">
+    <summary>¿Cómo comparo plataformas y planes?</summary>
+    <p>Entra en “Comparar planes” para consultar la información de los planes que aparecen registrados en StreamFind.</p>
+</details>
+<details class="faq-item">
+    <summary>¿Cómo guardo títulos favoritos?</summary>
+    <p>Abre los detalles de un título y usa la opción de favoritos, si está disponible. Puedes consultar tu selección en “Mis favoritos”.</p>
+</details>
+<details class="faq-item">
+    <summary>¿Cómo actualizo mi perfil?</summary>
+    <p>Abre el menú de tu cuenta y selecciona “Configuración de perfil” para revisar tus datos.</p>
+</details>
+</div>
+</section>
+<section class="ticket-section" id="ticket">
+    <div>
+        <span class="eyebrow">¿NECESITAS MÁS AYUDA?</span>
+        <h2>Enviar un ticket de soporte</h2>
+        <p class="muted">Describe el inconveniente. Puedes adjuntar una captura de pantalla para ayudarnos a entenderlo.</p>
+    </div>
+    <form action="/ayuda/ticket" method="post" enctype="multipart/form-data">
+        <label for="tema">Tema del reporte</label>
+        <input id="tema" name="tema" maxlength="140" required placeholder="Ej. No puedo encontrar una película">
+        <label for="descripcion">Información del reporte</label>
+        <textarea id="descripcion" name="descripcion" maxlength="5000" rows="6" required placeholder="Describe qué ocurrió y qué esperabas que sucediera…"></textarea>
+        <label for="captura">Adjuntar captura o imagen (opcional, máximo 5 MB)</label><input id="captura" name="captura" type="file" accept="image/*"><button class="primary" type="submit">Enviar ticket</button>
+    </form>
+</section>
+<section class="my-tickets">
+    <h2>Mis tickets</h2><p class="muted">Consulta el estado de las solicitudes que has enviado.</p>
+    <div th:if="${misReportes.isEmpty()}" class="empty">Todavía no has enviado tickets de soporte.</div>
+    <div class="ticket-list" th:unless="${misReportes.isEmpty()}">
+        <article class="ticket-row" th:each="r : ${misReportes}"><div>
+            <strong th:text="${r.tema}">Tema</strong>
+            <p th:text="${#temporals.format(r.fechaRegistro, 'dd/MM/yyyy HH:mm')}">Fecha</p>
+        </div>
+        <span class="status" th:classappend="${r.estado == 'Resuelto' ? ' resolved' : ' review'}" th:text="${r.estado}">En Revisión</span>
+    </article>
+</div>
+</section>
+</main>
+<script>const search=document.getElementById('faqSearch');search.addEventListener('input',()=>{const q=search.value.toLocaleLowerCase('es');document.querySelectorAll('.faq-item').forEach(item=>{item.style.display=item.innerText.toLocaleLowerCase('es').includes(q)?'':'none';if(q&&item.innerText.toLocaleLowerCase('es').includes(q))item.open=true;});});</script>
+</body>
+</html>

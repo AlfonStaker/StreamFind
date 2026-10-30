@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamFind - Gestión de usuarios</title>
+    <link rel="stylesheet" th:href="@{/home.css}">
+    <link rel="stylesheet" th:href="@{/profile-menu.css}">
+    <link rel="stylesheet" th:href="@{/admin-usuarios.css}">
+</head>
+<body>
+<header class="navbar">
+    <div class="navbar-left">
+        <a href="/home" class="logo"><span class="logo-icon">▶</span><span>Stream<span class="logo-blue">Find</span></span></a>
+        <nav class="nav-links"><a href="/home">Inicio</a><a href="/explorar">Explorar</a><a href="/comparar">Comparar planes</a></nav>
+    </div>
+    <div class="navbar-right">
+            <a href="/ayuda" class="help-nav-link">☏ Obtener ayuda</a>
+        <a href="/admin/plataformas" class="admin-link">Administración</a>
+        <details class="profile-menu">
+            <summary><span class="profile-avatar" th:text="${#strings.isEmpty(nombreUsuario) ? 'U' : #strings.toUpperCase(#strings.substring(nombreUsuario,0,1))}">A</span><span th:text="${nombreUsuario}">Admin</span><span class="profile-chevron">▾</span></summary>
+            <div class="profile-dropdown"><a href="/perfil">Configuración de perfil</a><a href="/logout" class="dropdown-logout">Cerrar sesión</a></div>
+        </details>
+    </div>
+</header>
+
+<main class="users-layout">
+    <aside class="admin-sidebar">
+        <p class="sidebar-caption">ADMINISTRACIÓN</p>
+        <a class="sidebar-link active" href="/admin/usuarios"><span>♙</span> Usuarios</a>
+        <a class="sidebar-link" href="/admin/reportes"><span>▤</span> Reportes</a>
+        <a class="sidebar-back" href="/admin/plataformas">← Volver a plataformas</a>
+    </aside>
+
+    <section class="users-content">
+        <div class="heading-row">
+            <div><h1>Gestión de usuarios</h1><p class="muted"><strong th:text="${totalActivos}">0</strong> usuarios activos en total · <strong th:text="${totalUsuarios}">0</strong> resultados</p></div>
+            <form class="search-form" method="get" action="/admin/usuarios">
+                <input type="search" name="q" th:value="${busqueda}" placeholder="Buscar usuario..." aria-label="Buscar por nombre o correo">
+                <button type="submit">Buscar</button>
+            </form>
+        </div>
+
+        <div class="alert success" th:if="${exito}" th:text="${exito}"></div>
+        <div class="alert error" th:if="${error}" th:text="${error}"></div>
+        <div class="alert info" th:if="${param.reportesPendientes}">El módulo de reportes se implementará en el siguiente paso.</div>
+
+        <div class="table-card">
+            <div class="table-scroll">
+                <table>
+                    <thead><tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Estado</th><th>ID</th><th>Acciones</th></tr></thead>
+                    <tbody>
+                    <tr th:each="usuario : ${usuarios}">
+                        <td><div class="user-cell"><span class="user-avatar" th:text="${#strings.isEmpty(usuario.nombre) ? 'U' : #strings.toUpperCase(#strings.substring(usuario.nombre,0,1))}">U</span><span th:text="${usuario.nombre}">Nombre</span></div></td>
+                        <td th:text="${usuario.correo}">correo@ejemplo.com</td>
+                        <td>
+                            <form class="role-form" th:action="@{/admin/usuarios/{id}/rol(id=${usuario.id})}" method="post">
+                                <input type="hidden" name="q" th:value="${busqueda}"><input type="hidden" name="page" th:value="${paginaActual}">
+                                <select name="rol" aria-label="Rol del usuario" th:disabled="${usuario.id == session.usuarioId}">
+                                    <option value="USUARIO" th:selected="${usuario.rol == 'USUARIO'}">Usuario</option>
+                                    <option value="ADMIN" th:selected="${usuario.rol == 'ADMIN'}">Administrador</option>
+                                </select>
+                                <button class="small-btn role-btn" type="submit" th:disabled="${usuario.id == session.usuarioId}">Guardar</button>
+                            </form>
+                        </td>
+                        <td><span class="status" th:classappend="${usuario.activo ? ' status-active' : ' status-inactive'}" th:text="${usuario.activo ? 'Activo' : 'Inactivo'}">Activo</span></td>
+                        <td th:text="${usuario.id}">1</td>
+                        <td>
+                            <form th:action="@{/admin/usuarios/{id}/estado(id=${usuario.id})}" method="post" class="state-form">
+                                <input type="hidden" name="q" th:value="${busqueda}"><input type="hidden" name="page" th:value="${paginaActual}">
+                                <button th:if="${usuario.activo}" type="submit" name="activo" value="false" class="small-btn danger-btn" th:disabled="${usuario.id == session.usuarioId}" th:title="${usuario.id == session.usuarioId ? 'No puedes bloquear tu propia cuenta' : 'Bloquear usuario'}">Bloquear</button>
+                                <button th:unless="${usuario.activo}" type="submit" name="activo" value="true" class="small-btn activate-btn">Activar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${usuarios.isEmpty()}"><td colspan="6" class="empty-row">No se encontraron usuarios.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination" th:if="${totalPaginas > 1}">
+                <a th:if="${paginaActual > 0}" th:href="@{/admin/usuarios(page=${paginaActual - 1},q=${busqueda})}">← Anterior</a>
+                <span th:text="|${paginaActual + 1} de ${totalPaginas}|">1 de 2</span>
+                <a th:if="${paginaActual + 1 < totalPaginas}" th:href="@{/admin/usuarios(page=${paginaActual + 1},q=${busqueda})}">Siguiente →</a>
+            </div>
+        </div>
+        <p class="footnote">Los cambios de rol y estado se guardan en la base de datos. No puedes bloquear tu propia cuenta ni modificar tu propio rol desde esta pantalla.</p>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StreamFind - Explorar catálogo</title>
+<link rel="stylesheet" th:href="@{/home.css}">
+<link rel="stylesheet" th:href="@{/explorar.css}">
+
+
+
+        <link rel="stylesheet" th:href="@{/profile-menu.css}">
+</head>
+<body>
+
+<header class="navbar">
+    <div class="navbar-left">
+        <a href="/home" class="logo">
+            <span class="logo-icon">▶</span>
+            <span>Stream<span class="logo-blue">Find</span></span></a>
+        
+            <nav class="nav-links">
+                <a href="/home">Inicio</a>
+                <a href="/explorar" class="active">Explorar</a>
+                <a href="/comparar">Comparar planes</a>
+            </nav>
+        </div>
+
+        <div class="navbar-right">
+            <a href="/ayuda" class="help-nav-link">☏ Obtener ayuda</a>
+            <a th:if="${session.usuarioRol == 'ADMIN'}"
+               href="/admin/plataformas" class="admin-link">Administración</a>
+
+            <details class="profile-menu">
+                <summary aria-label="Abrir menú del perfil">
+                    <span class="profile-avatar"
+                          th:text="${session.usuarioNombre != null and !#strings.isEmpty(session.usuarioNombre) ? #strings.toUpperCase(#strings.substring(session.usuarioNombre, 0, 1)) : 'U'}">U</span>
+                    <span th:text="${session.usuarioNombre != null ? session.usuarioNombre : 'Usuario'}">Usuario</span>
+                    <span class="profile-chevron">▾</span>
+                </summary>
+                <div class="profile-dropdown">
+                    <a href="/perfil">Configuración de perfil</a>
+                    <a href="/logout" class="dropdown-logout">Cerrar sesión</a>
+                </div>
+            </details>
+        </div>
+    </header>
+<main class="explore-wrap">
+    <h1>Explorar catálogo</h1>
+
+    <div class="explore-layout">
+        <aside class="sidebar">
+            <div class="side-title">⚲ &nbsp;Filtros</div>
+            <form method="get" action="/explorar" id="filterForm">
+                <input type="hidden" name="query" th:value="${query}">
+                <input type="hidden" name="orden" th:value="${ordenSeleccionado}">
+
+            <div class="filter-heading">Plataformas</div>
+            <div class="chips"><label class="chip" th:each="p : ${plataformasDisponibles}">
+                <input type="checkbox" name="plataformas" th:value="${p.id}" th:checked="${plataformasSeleccionadas != null and plataformasSeleccionadas.contains(p.id)}">
+                <span th:text="${p.nombre}">Netflix</span>
+                </label>
+            </div>
+
+        
+            <div class="filter-heading">Género</div>
+
+            <div class="chips">
+                <label class="chip" th:each="g : ${generos}">
+                    <input type="checkbox"
+                        name="generos"
+                        th:value="${g.id}"
+                        th:checked="${generosSeleccionados != null
+                            and generosSeleccionados.contains(g.id)}">
+
+                    <span th:text="${g.nombre}">Drama</span>
+                </label>
+
+                <a class="chip"
+                th:href="@{/explorar(query=${query},orden=${ordenSeleccionado})}">
+                    Todos
+                </a>
+            </div>
+
+
+            <button class="btn" style="margin-top:18px;width:100%" type="submit">Aplicar filtros</button>
+        </form>
+    </aside>
+
+    <section class="results">
+        <form class="search-row" method="get" action="/explorar">
+            <input type="search" name="query" th:value="${query}" placeholder="Buscar película o serie...">
+            <button class="btn" type="submit">Buscar</button>
+        </form>
+    <div class="results-head">
+        <span th:text="${resultados.size()} + ' resultados'">12 resultados</span>
+        
+        <form method="get" action="/explorar">
+            <input type="hidden" name="query" th:value="${query}">
+
+            <!-- Conservar todos los géneros seleccionados -->
+            <input type="hidden"
+                th:each="g : ${generosSeleccionados}"
+                name="generos"
+                th:value="${g}">
+
+            <!-- Conservar todas las plataformas seleccionadas -->
+            <input type="hidden"
+                th:each="p : ${plataformasSeleccionadas}"
+                name="plataformas"
+                th:value="${p}">
+
+            <label for="orden">Ordenar por: </label>
+
+            <select class="sort-select"
+                    id="orden"
+                    name="orden"
+                    onchange="this.form.submit()">
+
+                <option value="relevancia"
+                        th:selected="${ordenSeleccionado == 'relevancia'}">
+                    Más relevantes
+                </option>
+
+                <option value="anio"
+                        th:selected="${ordenSeleccionado == 'anio'}">
+                    Año de estreno
+                </option>
+
+                <option value="calificacion"
+                        th:selected="${ordenSeleccionado == 'calificacion'}">
+                    Mejor calificación
+                </option>
+
+            </select>
+        </form>
+
+    </div>
+
+<div th:if="${resultados.isEmpty()}" class="empty">No se encontraron resultados con los filtros seleccionados.</div>
+
+<article class="result-card" th:each="r : ${resultados}">
+    <img class="poster"
+         th:if="${r.poster != null}"
+         th:src="${r.poster}"
+         th:alt="${r.titulo}">
+
+    <div class="poster poster-placeholder"
+         th:if="${r.poster == null}">
+        Sin imagen
+    </div>
+
+    <div class="card-main">
+        <div class="card-title">
+            <span th:text="${r.titulo}">Stranger Things</span>
+            <span class="pill" th:text="${r.tipo}">Serie</span>
+        </div>
+
+        <div class="meta">
+            <span th:text="${r.anio}">2023</span>
+        </div>
+
+        <p class="description">
+            Consulta los detalles, reparto y disponibilidad de este título en las plataformas de streaming.
+        </p>
+    </div>
+
+    <div class="card-actions">
+        <div class="rating">
+            ★ <span th:text="${#numbers.formatDecimal(r.voteAverage,1,1)}">8.7</span>
+        </div>
+
+        <a class="btn details"
+           th:href="@{/detalle(id=${r.id},tipo=${r.tipo},titulo=${r.titulo},anio=${r.anio},poster=${r.poster})}">
+            Ver detalles
+        </a>
+    </div>
+</article>
+
+                </section>
+            </div>
+        </main>
+    </body>
+</html>

@@ -1,0 +1,43 @@
+STREAMFIND - INTEGRACION SPRINT 3 + SPRINT 4
+
+Base utilizada:
+- streamfind 3.2 del usuario (Sprint 3)
+- MySQL se mantiene como base de datos.
+
+Funcionalidades incorporadas del Sprint 4:
+- Registro de planes por plataforma.
+- Comparador de 2 a 4 plataformas y sus planes/precios.
+- Favoritos de películas/series por usuario.
+- Ordenamiento de resultados por año y calificación (HU-16).
+- Vistas comparar.html y favoritos.html.
+- Mejoras de admin-plataformas.html y resultados.html.
+
+Correcciones de integración realizadas:
+- Se creó model/Plan.java, que faltaba en el ZIP del Sprint 4.
+- FavoritoController se ubicó en controller/.
+- FavoritoRepository se ubicó en repository/.
+- Se conservó application.properties del Sprint 3 (MySQL).
+- Se corrigió comparar.html para usar Plataforma.url, que es el campo existente.
+- Se añadió id del contenido al modelo de detalle para poder agregar favoritos.
+- Se agregó el botón de agregar a favoritos en detalle.html.
+- Se agregó voteAverage a TmdbResultado y se alimenta desde TMDB para soportar el ordenamiento por calificación.
+- Se implementó en BusquedaController el parámetro orden para HU-16.
+- Se añadieron accesos a Comparar planes y Mis favoritos en el menú de inicio.
+
+IMPORTANTE:
+- No se cambió la configuración a H2.
+- El proyecto depende de que MySQL esté ejecutándose y exista la base de datos 'streamfind'.
+- application.properties conserva la configuración original del Sprint 3.
+- Se usó ddl-auto=update para que Hibernate pueda crear las nuevas tablas/columnas necesarias.
+
+Prueba recomendada:
+1. Encender MySQL.
+2. Verificar la BD streamfind y credenciales en application.properties.
+3. Abrir el proyecto en IntelliJ IDEA o VS Code.
+4. Ejecutar ./mvnw spring-boot:run (Windows: mvnw.cmd spring-boot:run).
+5. Iniciar sesión.
+6. Probar /admin/plataformas y registrar un plan.
+7. Probar /comparar seleccionando 2-4 plataformas.
+8. Abrir un detalle y agregar un título a favoritos.
+9. Probar /favoritos y eliminar un favorito.
+10. Probar /buscar con orden por año y calificación.

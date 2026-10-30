@@ -1,0 +1,89 @@
+* { box-sizing: border-box; }
+body { background: #0b1220; color: #f3f6fc; }
+.profile-page {
+    width: min(100% - 36px, 494px);
+    margin: 26px auto 56px;
+}
+.profile-page > h1 {
+    margin: 0 0 24px;
+    font-size: 27px;
+    font-weight: 700;
+}
+.profile-summary, .profile-card {
+    background: #111c30;
+    border: 1px solid #1e2d47;
+    border-radius: 14px;
+}
+.profile-summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    margin-bottom: 24px;
+}
+.large-avatar {
+    width: 52px;
+    height: 52px;
+    flex: 0 0 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #0875ff;
+    color: white;
+    font-size: 20px;
+    font-weight: 700;
+}
+.summary-info h2 { font-size: 14px; margin: 0 0 5px; }
+.summary-info p { color: #9aabc4; font-size: 12px; margin: 0 0 6px; }
+.role-badge {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 3px 8px;
+    color: #7bb4ff;
+    background: #102d59;
+    font-size: 10px;
+}
+.profile-card { padding: 16px; margin-bottom: 18px; }
+.profile-card h2 { margin: 0 0 15px; font-size: 14px; }
+.profile-card label {
+    display: block;
+    margin: 14px 0 7px;
+    color: #9aabc4;
+    font-size: 11px;
+}
+.profile-card input {
+    display: block;
+    width: 100%;
+    padding: 11px 12px;
+    color: #f3f6fc;
+    background: #0b1220;
+    border: 1px solid #223451;
+    border-radius: 10px;
+    outline: none;
+    font: inherit;
+    font-size: 12px;
+}
+.profile-card input:focus { border-color: #1677ff; box-shadow: 0 0 0 2px #1677ff25; }
+.help-text { color: #9aabc4; font-size: 11px; margin: -8px 0 12px; }
+.save-button {
+    border: 0;
+    border-radius: 9px;
+    padding: 11px 18px;
+    background: #1677ff;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.save-button:hover { background: #0868e8; }
+.cancel-link { margin-left: 12px; color: #9aabc4; font-size: 12px; text-decoration: none; }
+.cancel-link:hover { color: #fff; }
+.alert { margin: 0 0 16px; padding: 11px 13px; border-radius: 9px; font-size: 12px; }
+.alert.success { color: #a7f3d0; background: #064e3b55; border: 1px solid #047857; }
+.alert.error { color: #fecaca; background: #7f1d1d55; border: 1px solid #b91c1c; }
+@media (max-width: 700px) {
+    .profile-page { margin-top: 22px; }
+    .profile-page > h1 { font-size: 24px; }
+    .cancel-link { display: inline-block; margin-top: 14px; }
+}
