@@ -54,8 +54,58 @@
         </div>
     </section>
 
-    <div class="alert success" th:if="${exito}" th:text="${exito}"></div>
-    <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
+        <!-- Suscripción actual de StreamFind -->
+        <section class="subscription-card" th:if="${suscripcionActual != null}">
+
+            <div class="subscription-info">
+                <span class="subscription-label">PLAN ACTUAL</span>
+
+                <h2 th:text="${suscripcionActual.plan.nombre}">
+                    Básico
+                </h2>
+
+                <p class="subscription-price"
+                th:if="${suscripcionActual.plan.nombre != 'Gratis'}">
+                    S/
+                    <span th:text="${#numbers.formatDecimal(suscripcionActual.precioPagado,1,2)}">
+                        9.90
+                    </span>
+                    / mes
+                </p>   
+
+                
+                <p class="subscription-price"
+                th:if="${suscripcionActual.plan.nombre == 'Gratis'}">
+                    Gratuito
+                </p>
+                
+                
+                <span class="subscription-status"
+                    th:text="${suscripcionActual.estado}">
+                    Activa
+                </span>
+            </div>
+
+            <div class="subscription-actions"
+                th:if="${perfilUsuario.rol != 'ADMIN'}">
+
+                <a href="/perfil/planes" class="change-plan-button">
+                    CAMBIAR PLAN
+                </a>
+
+            </div>
+
+        </section>
+
+
+    <div class="alert success" th:if="${exito}" th:text="${exito}">
+
+    </div>
+
+    <div class="alert error" th:if="${error}" th:text="${error}">
+
+    </div>
 
     <form class="profile-form" method="post" action="/perfil/guardar">
         <section class="profile-card">

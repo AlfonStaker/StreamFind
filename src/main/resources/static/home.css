@@ -308,8 +308,11 @@ body {
 
     font-size: 13px;
     cursor: pointer;
+    text-decoration: none;
 
     transition: 0.2s;
+    
+    
 }
 
 .todas-btn {
@@ -354,6 +357,7 @@ body {
 
     color: #ffffff;
 }
+
 
 
 /* INFO SECTION*/

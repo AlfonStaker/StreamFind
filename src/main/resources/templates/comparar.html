@@ -11,7 +11,10 @@
 <body>
 <header class="navbar">
     <div class="navbar-left">
-        <a href="/home" class="logo"><span class="logo-icon">▶</span><span>Stream<span class="logo-blue">Find</span></span></a>
+        <a href="/home" class="logo"><span class="logo-icon">▶</span>
+            <span>Stream<span class="logo-blue">Find</span>
+        </span>
+    </a>
         <nav class="nav-links">
             <a href="/home">Inicio</a>
             <a href="/explorar">Explorar</a>
@@ -102,6 +105,134 @@
             </article>
         </div>
 
+
+
+
+
+<!-- Comparación de precios: plataformas vs StreamFind -->
+<section class="streamfind-comparison"
+         th:if="${comparacionPreciosDisponible}">
+
+    <h2>Comparación de precios</h2>
+
+    <p class="streamfind-description">
+        Compara el servicio externo más económico con los planes
+        de suscripción de StreamFind.
+    </p>
+
+    <div class="streamfind-options">
+
+        <!-- Plataforma externa más económica -->
+        <article class="streamfind-option"
+                 th:if="${precioMinimoExterno != null}"
+                 th:with="nombreOpcion=${nombrePlataformaGanadora + ' - ' + nombrePlanGanador}"
+                 th:classappend="${opcionesMasEconomicas.contains(nombreOpcion)} ? ' streamfind-winner' : ''">
+
+            <span class="streamfind-option-label"
+                  th:text="${nombrePlataformaGanadora}">
+                Plataforma
+            </span>
+
+            <span class="streamfind-option-plan"
+                  th:text="${nombrePlanGanador}">
+                Plan
+            </span>
+
+            <strong class="streamfind-option-price">
+                S/
+                <span th:text="${#numbers.formatDecimal(precioMinimoExterno,1,2)}">
+                    12.90
+                </span>
+            </strong>
+
+            <span class="streamfind-option-status"
+                  th:if="${opcionesMasEconomicas.contains(nombreOpcion)}">
+                ★ Opción más económica
+            </span>
+        </article>
+
+        <!-- StreamFind Básico -->
+        <article class="streamfind-option"
+                th:if="${planBasico != null}"
+                th:classappend="${opcionesMasEconomicas.contains('StreamFind Básico')} ? ' streamfind-winner' : ''">
+
+            <button type="button"
+                    class="streamfind-select-button"
+                    th:data-plan-id="${planBasico.id}"
+                    data-plan-name="StreamFind Básico"
+                    th:data-plan-price="${#numbers.formatDecimal(planBasico.precioMensual,1,2)}"
+                    onclick="abrirVentanaPago(this)">
+
+                <span class="streamfind-option-label">StreamFind</span>
+                <span class="streamfind-option-plan">Plan Básico</span>
+
+                <strong class="streamfind-option-price">
+                    S/
+                    <span th:text="${#numbers.formatDecimal(planBasico.precioMensual,1,2)}">12.00</span>
+                </strong>
+
+                <span class="streamfind-option-status"
+                    th:if="${opcionesMasEconomicas.contains('StreamFind Básico')}">
+                    ★ Opción más económica
+                </span>
+
+                <span class="select-plan-hint">Seleccionar plan →</span>
+            </button>
+        </article>
+
+        <!-- StreamFind Premium -->
+        <article class="streamfind-option"
+                th:if="${planPremium != null}"
+                th:classappend="${opcionesMasEconomicas.contains('StreamFind Premium')} ? ' streamfind-winner' : ''">
+
+            <button type="button"
+                    class="streamfind-select-button"
+                    th:data-plan-id="${planPremium.id}"
+                    data-plan-name="StreamFind Premium"
+                    th:data-plan-price="${#numbers.formatDecimal(planPremium.precioMensual,1,2)}"
+                    onclick="abrirVentanaPago(this)">
+
+                <span class="streamfind-option-label">StreamFind</span>
+                <span class="streamfind-option-plan">Plan Premium</span>
+
+                <strong class="streamfind-option-price">
+                    S/
+                    <span th:text="${#numbers.formatDecimal(planPremium.precioMensual,1,2)}">15.90</span>
+                </strong>
+
+                <span class="streamfind-option-status"
+                    th:if="${opcionesMasEconomicas.contains('StreamFind Premium')}">
+                    ★ Opción más económica
+                </span>
+
+                <span class="select-plan-hint">Seleccionar plan →</span>
+            </button>
+        </article>
+
+    </div>
+
+        <!-- Resultado general -->
+        <div class="streamfind-result"
+            th:if="${!opcionesMasEconomicas.isEmpty()}">
+
+            <span th:if="${opcionesMasEconomicas.size() == 1}">
+                La opción más económica es:
+                <strong th:text="${opcionesMasEconomicas[0]}">
+                    StreamFind Básico
+                </strong>
+            </span>
+
+            <span th:if="${opcionesMasEconomicas.size() > 1}">
+                Existe un empate entre:
+                <strong th:text="${#strings.listJoin(opcionesMasEconomicas, ', ')}">
+                    Opciones empatadas
+                </strong>
+            </span>
+
+        </div>
+
+    </section>
+
         <section class="summary-panel">
             <h2>Resumen comparativo</h2>
             <div class="table-scroll">
@@ -151,6 +282,62 @@
         <h2>Comienza tu comparación</h2>
         <p>Selecciona de 2 a 4 plataformas arriba para ver sus planes y precios lado a lado.</p>
     </section>
+        <!-- VENTANA DE PAGO SIMULADO -->
+    <div id="paymentModal" class="payment-modal">
+
+        <div class="payment-modal-content">
+
+            <button type="button"
+                    class="payment-close"
+                    onclick="cerrarVentanaPago()">×</button>
+
+            <h2>Pago de suscripción</h2>
+            <p class="payment-description">
+                Completa los siguientes datos para cambiar tu plan.
+            </p>
+
+            <div class="payment-plan">
+                <span>PLAN SELECCIONADO</span>
+                <h3 id="paymentPlanName">StreamFind Básico</h3>
+                <strong id="paymentPlanPrice">S/ 12.00</strong>
+                <small>Suscripción mensual</small>
+            </div>
+
+            <form action="/suscripcion/confirmar" method="post"
+                id="paymentForm">
+
+                <input type="hidden" name="planId" id="paymentPlanId">
+
+                <label for="paymentEmail">Correo electrónico</label>
+                <input type="email"
+                    id="paymentEmail"
+                    name="correo"
+                    placeholder="usuario@correo.com"
+                    required
+                    maxlength="100">
+
+                <label for="paymentCard">Número de tarjeta (9 dígitos)</label>
+                <input type="text"
+                    id="paymentCard"
+                    name="numeroTarjeta"
+                    placeholder="123456789"
+                    inputmode="numeric"
+                    pattern="[0-9]{9}"
+                    maxlength="9"
+                    minlength="9"
+                    required>
+
+                <button type="submit" class="payment-confirm-button">
+                    CONFIRMAR PAGO
+                </button>
+            </form>
+
+            <p class="payment-disclaimer">
+                Pago ficticio para demostración. No se realizará ningún cobro real.
+            </p>
+
+        </div>
+    </div>
 </main>
 
 <footer class="site-footer">
@@ -158,5 +345,37 @@
     <p>Encuentra dónde ver tus películas y series favoritas en las plataformas de streaming disponibles en Perú.</p>
     <small>© 2026 StreamFind. Datos de planes registrados en la plataforma.</small>
 </footer>
+<script>
+    function abrirVentanaPago(boton) {
+        const modal = document.getElementById("paymentModal");
+
+        document.getElementById("paymentPlanId").value =
+            boton.dataset.planId;
+
+        document.getElementById("paymentPlanName").textContent =
+            boton.dataset.planName;
+
+        document.getElementById("paymentPlanPrice").textContent =
+            "S/ " + boton.dataset.planPrice;
+
+        document.getElementById("paymentCard").value = "";
+
+        modal.classList.add("active");
+    }
+
+    function cerrarVentanaPago() {
+        document.getElementById("paymentModal").classList.remove("active");
+    }
+
+    document.getElementById("paymentModal").addEventListener("click", function(event) {
+        if (event.target === this) {
+            cerrarVentanaPago();
+        }
+    });
+
+    document.getElementById("paymentCard").addEventListener("input", function() {
+        this.value = this.value.replace(/[^0-9]/g, "").slice(0, 9);
+    });
+</script>
 </body>
 </html>

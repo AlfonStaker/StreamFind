@@ -8,14 +8,24 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.streamfind.streamfind.model.PlanSuscripcion;
+import com.streamfind.streamfind.repository.PlanSuscripcionRepository;
+import java.math.BigDecimal;
+
+
 @Controller
 @RequestMapping("/admin/plataformas")
 public class PlataformaAdminController {
 
     private final PlataformaService plataformaService;
+    private final PlanSuscripcionRepository planSuscripcionRepository;
 
-    public PlataformaAdminController(PlataformaService plataformaService) {
+    public PlataformaAdminController(
+        PlataformaService plataformaService,
+        PlanSuscripcionRepository planSuscripcionRepository) {
+
         this.plataformaService = plataformaService;
+        this.planSuscripcionRepository = planSuscripcionRepository;
     }
 
     @GetMapping
@@ -31,9 +41,20 @@ public class PlataformaAdminController {
                 "plataformas",
                 plataformaService.obtenerTodas()
         );
+        model.addAttribute(
+                "planBasico",
+                planSuscripcionRepository.findByNombre("Básico").orElse(null)
+        );
+
+        model.addAttribute(
+                "planPremium",
+                planSuscripcionRepository.findByNombre("Premium").orElse(null)
+        );
 
         return "admin-plataformas";
     }
+
+    
 
     @GetMapping("/editar/{id}")
     public String mostrarEditar(
@@ -55,6 +76,57 @@ public class PlataformaAdminController {
         model.addAttribute("plataforma", plataforma);
 
         return "editar-plataforma";
+    }
+
+    @PostMapping("/suscripcion/guardar")
+    public String guardarPreciosSuscripcion(
+            @RequestParam BigDecimal precioBasico,
+            @RequestParam BigDecimal precioPremium,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+
+    if (!esAdministrador(session)) {
+        return "redirect:/home";
+    }
+
+    if (precioBasico.compareTo(BigDecimal.ZERO) < 0
+            || precioPremium.compareTo(BigDecimal.ZERO) < 0) {
+
+        redirectAttributes.addFlashAttribute(
+                "error",
+                "Los precios no pueden ser negativos."
+        );
+
+        return "redirect:/admin/plataformas";
+    }
+
+    PlanSuscripcion basico = planSuscripcionRepository
+            .findByNombre("Básico").orElse(null);
+
+    PlanSuscripcion premium = planSuscripcionRepository
+            .findByNombre("Premium").orElse(null);
+
+    if (basico == null || premium == null) {
+        redirectAttributes.addFlashAttribute(
+                "error",
+                "No se encontraron los planes de suscripción."
+        );
+
+        return "redirect:/admin/plataformas";
+    }
+
+    basico.setPrecioMensual(precioBasico);
+    premium.setPrecioMensual(precioPremium);
+
+    planSuscripcionRepository.save(basico);
+    planSuscripcionRepository.save(premium);
+
+    redirectAttributes.addFlashAttribute(
+            "exito",
+            "Precios de StreamFind actualizados correctamente."
+    );
+
+    return "redirect:/admin/plataformas";
     }
 
     @PostMapping("/editar")

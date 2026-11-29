@@ -19,7 +19,9 @@
     font-weight: 600;
     user-select: none;
 }
-.profile-menu summary::-webkit-details-marker { display: none; }
+.profile-menu summary::-webkit-details-marker { 
+    display: none; 
+}
 .profile-avatar {
     width: 30px;
     height: 30px;
@@ -63,4 +65,20 @@
     .profile-dropdown { right: 0; }
 }
 
-.help-nav-link{display:inline-flex;align-items:center;gap:6px;background:#102b49;color:#dcecff;text-decoration:none;padding:9px 12px;border-radius:7px;font-size:13px;white-space:nowrap}.help-nav-link:hover{background:#173b60}
+.help-nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #102b49;
+    color: #dcecff;
+    text-decoration: none;
+    padding: 9px 12px;
+    border-radius: 7px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.help-nav-link:hover {
+    background: #173b60;
+}
+

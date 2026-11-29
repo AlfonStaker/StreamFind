@@ -34,8 +34,15 @@ body { background: #0b1220; color: #f3f6fc; }
     font-size: 20px;
     font-weight: 700;
 }
-.summary-info h2 { font-size: 14px; margin: 0 0 5px; }
-.summary-info p { color: #9aabc4; font-size: 12px; margin: 0 0 6px; }
+.summary-info h2 { 
+    font-size: 14px; 
+    margin: 0 0 5px; 
+}
+.summary-info p { 
+    color: #9aabc4; 
+    font-size: 12px; 
+    margin: 0 0 6px; 
+}
 .role-badge {
     display: inline-block;
     border-radius: 20px;
@@ -44,8 +51,14 @@ body { background: #0b1220; color: #f3f6fc; }
     background: #102d59;
     font-size: 10px;
 }
-.profile-card { padding: 16px; margin-bottom: 18px; }
-.profile-card h2 { margin: 0 0 15px; font-size: 14px; }
+.profile-card { 
+    padding: 16px; 
+    margin-bottom: 18px; 
+}
+.profile-card h2 { 
+    margin: 0 0 15px; 
+    font-size: 14px; 
+}
 .profile-card label {
     display: block;
     margin: 14px 0 7px;
@@ -64,8 +77,15 @@ body { background: #0b1220; color: #f3f6fc; }
     font: inherit;
     font-size: 12px;
 }
-.profile-card input:focus { border-color: #1677ff; box-shadow: 0 0 0 2px #1677ff25; }
-.help-text { color: #9aabc4; font-size: 11px; margin: -8px 0 12px; }
+.profile-card input:focus { 
+    border-color: #1677ff; 
+    box-shadow: 0 0 0 2px #1677ff25; 
+}
+.help-text { 
+    color: #9aabc4; 
+    font-size: 11px; 
+    margin: -8px 0 12px; 
+}
 .save-button {
     border: 0;
     border-radius: 9px;
@@ -76,14 +96,134 @@ body { background: #0b1220; color: #f3f6fc; }
     font-weight: 700;
     cursor: pointer;
 }
-.save-button:hover { background: #0868e8; }
-.cancel-link { margin-left: 12px; color: #9aabc4; font-size: 12px; text-decoration: none; }
-.cancel-link:hover { color: #fff; }
-.alert { margin: 0 0 16px; padding: 11px 13px; border-radius: 9px; font-size: 12px; }
-.alert.success { color: #a7f3d0; background: #064e3b55; border: 1px solid #047857; }
-.alert.error { color: #fecaca; background: #7f1d1d55; border: 1px solid #b91c1c; }
+.save-button:hover { 
+    background: #0868e8; 
+}
+.cancel-link { 
+    margin-left: 12px; 
+    color: #9aabc4; 
+    font-size: 12px; 
+    text-decoration: none; 
+}
+.cancel-link:hover { 
+    color: #fff; 
+}
+.alert { 
+    margin: 0 0 16px; 
+    padding: 11px 13px; 
+    border-radius: 9px; 
+    font-size: 12px; 
+}
+.alert.success { 
+    color: #a7f3d0; 
+    background: #064e3b55; 
+    border: 1px solid #047857; 
+}
+.alert.error { 
+    color: #fecaca; 
+    background: #7f1d1d55; 
+    border: 1px solid #b91c1c; 
+}
 @media (max-width: 700px) {
-    .profile-page { margin-top: 22px; }
-    .profile-page > h1 { font-size: 24px; }
-    .cancel-link { display: inline-block; margin-top: 14px; }
+    .profile-page { 
+        margin-top: 22px; 
+    }
+    .profile-page > h1 { 
+        font-size: 24px; 
+    }
+    .cancel-link { 
+        display: inline-block; 
+        margin-top: 14px; 
+    }
+}
+
+/* =========================================
+   TARJETA DE SUSCRIPCIÓN STREAMFIND
+========================================= */
+
+.subscription-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 20px;
+    margin-bottom: 24px;
+    background: linear-gradient(135deg, #14243d, #111c30);
+    border: 1px solid #29466d;
+    border-radius: 14px;
+}
+
+.subscription-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.subscription-label {
+    color: #83baff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.subscription-info h2 {
+    margin: 0;
+    color: #f3f6fc;
+    font-size: 21px;
+}
+
+.subscription-price {
+    margin: 0;
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.subscription-status {
+    width: fit-content;
+    padding: 4px 9px;
+    border-radius: 20px;
+    background: #102d59;
+    color: #83baff;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.subscription-actions {
+    flex-shrink: 0;
+}
+
+.change-plan-button {
+    display: inline-block;
+    padding: 11px 16px;
+    border-radius: 9px;
+    background: #1677ff;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: background .2s, transform .2s;
+}
+
+.change-plan-button:hover {
+    background: #0868e8;
+    transform: translateY(-1px);
+}
+
+/* Adaptación para móviles */
+@media (max-width: 500px) {
+    .subscription-card {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .subscription-actions {
+        width: 100%;
+    }
+
+    .change-plan-button {
+        display: block;
+        text-align: center;
+    }
 }

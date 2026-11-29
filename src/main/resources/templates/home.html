@@ -10,9 +10,7 @@
 
     <title>StreamFind - Inicio</title>
 
-    <link rel="stylesheet"
-          th:href="@{/home.css}">
-
+    <link rel="stylesheet"th:href="@{/home.css}">
     <link rel="stylesheet" th:href="@{/profile-menu.css}">
 </head>
 
@@ -123,51 +121,48 @@
                 </form>
 
 
-                <!-- PLATAFORMAS-->
 
-                <div class="platform-filters">
+                        
+        <!-- PLATAFORMAS -->
+        <div class="platform-filters">
 
-                <!-- Cuando existen plataformas -->
+            <div th:if="${!plataformas.isEmpty()}">
 
-                <div th:if="${!plataformas.isEmpty()}">
+                <!-- Mostrar todas las plataformas -->
+                <a href="/explorar"
+                class="platform-filter active todas-btn">
+                    Todas
+                </a>
 
-                    <button
-                        type="button"
-                        class="platform-filter active todas-btn">
-                        Todas
-                    </button>
+                <!-- Acceso directo al catálogo de cada plataforma -->
+                <a th:each="plataforma : ${plataformas}"
+                th:href="@{/explorar(plataformas=${plataforma.id})}"
+                class="platform-filter">
 
-                    <button
-                            th:each="plataforma : ${plataformas}"
-                            type="button"
-                            class="platform-filter">
+                    <span class="platform-logo-box">
+                        <img th:src="${plataforma.logo}"
+                            th:alt="${plataforma.nombre}"
+                            class="platform-logo">
+                    </span>
 
-                        <span class="platform-logo-box">
-                            <img
-                                th:src="${plataforma.logo}"
-                                th:alt="${plataforma.nombre}"
-                                class="platform-logo">
-                        </span>
+                    <span th:text="${plataforma.nombre}">
+                        Netflix
+                    </span>
 
-                        <span th:text="${plataforma.nombre}">
-                            Netflix
-                        </span>
+        </a>
 
-                    </button>
+        </div>
 
-                </div>
+        <!-- Cuando no existen plataformas -->
+        <div th:if="${plataformas.isEmpty()}"
+            class="platforms-error">
 
-                <!-- Cuando no existen plataformas -->
+            No se pudieron cargar las plataformas disponibles.
 
-                <div
-                        th:if="${plataformas.isEmpty()}"
-                        class="platforms-error">
+        </div>
 
-                    No se pudieron cargar las plataformas disponibles.
+    </div>
 
-                </div>
-
-            </div>
 
             </div>
 

@@ -506,6 +506,62 @@ public class TmdbService {
                 }
         }
 
+
+        /**
+         * Obtiene el tráiler de una película o serie desde TMDB.
+         * Prioriza los tráileres oficiales publicados en YouTube.
+         */
+
+
+public String obtenerTrailer(int id, String tipo) {
+    try {
+        boolean pelicula = "Película".equalsIgnoreCase(tipo)
+                || "Pelicula".equalsIgnoreCase(tipo)
+                || "movie".equalsIgnoreCase(tipo);
+
+        String endpoint = pelicula
+                ? "/movie/" + id + "/videos?language=es-ES"
+                : "/tv/" + id + "/videos?language=es-ES";
+
+        String respuesta = restClient.get()
+                .uri(baseUrl + endpoint)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .header(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE)
+                .retrieve()
+                .body(String.class);
+
+        JsonNode videos = objectMapper.readTree(respuesta).path("results");
+
+        if (!videos.isArray()) {
+            return null;
+        }
+
+        for (JsonNode video : videos) {
+            String site = video.path("site").asText();
+            String type = video.path("type").asText();
+            String key = video.path("key").asText();
+
+            if ("YouTube".equalsIgnoreCase(site)
+                    && "Trailer".equalsIgnoreCase(type)
+                    && video.path("official").asBoolean(false)
+                    && !key.isBlank()
+                    && !"HgGMeCaMtq8".equals(key)) {
+
+                return "https://www.youtube.com/embed/" + key;
+            }
+        }
+
+        return null;
+
+    } catch (Exception e) {
+        System.err.println("Error al obtener tráiler: " + e.getMessage());
+        return null;
+    }
+}
+
+
+
+
         public List<TmdbProveedor> obtenerPlataformasDisponibles(
                 int id,
                 String tipo) {

@@ -12,34 +12,113 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import java.util.Optional;
+import com.streamfind.streamfind.model.Suscripcion;
+import com.streamfind.streamfind.repository.SuscripcionRepository;
+import com.streamfind.streamfind.model.PlanSuscripcion;
+import com.streamfind.streamfind.repository.PlanSuscripcionRepository;
 
 @Controller
 public class PerfilController {
 
-    private final UsuarioRepository usuarioRepository;
-    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    private final PlanSuscripcionRepository planSuscripcionRepository;
 
-    public PerfilController(UsuarioRepository usuarioRepository) {
-        this.usuarioRepository = usuarioRepository;
-    }
+    private final UsuarioRepository usuarioRepository;
+    private final SuscripcionRepository suscripcionRepository;
+    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    
+
+        public PerfilController(
+                UsuarioRepository usuarioRepository,
+                SuscripcionRepository suscripcionRepository,
+                PlanSuscripcionRepository planSuscripcionRepository) {
+
+            this.usuarioRepository = usuarioRepository;
+            this.suscripcionRepository = suscripcionRepository;
+            this.planSuscripcionRepository = planSuscripcionRepository;
+        }
+
 
     @GetMapping("/perfil")
     public String mostrarPerfil(HttpSession session, Model model) {
+
         Long usuarioId = obtenerUsuarioId(session);
+
         if (usuarioId == null) {
             return "redirect:/login";
         }
 
         Optional<Usuario> encontrado = usuarioRepository.findById(usuarioId);
+
         if (encontrado.isEmpty()) {
             session.invalidate();
             return "redirect:/login";
         }
 
-        model.addAttribute("perfilUsuario", encontrado.get());
-        model.addAttribute("nombreUsuario", encontrado.get().getNombre());
-        model.addAttribute("rolUsuario", encontrado.get().getRol());
+        Usuario usuario = encontrado.get();
+
+        model.addAttribute("perfilUsuario", usuario);
+        model.addAttribute("nombreUsuario", usuario.getNombre());
+        model.addAttribute("rolUsuario", usuario.getRol());
+
+        // Recuperar la suscripción más reciente del usuario.
+        Optional<Suscripcion> suscripcion =
+                suscripcionRepository
+                        .findFirstByUsuarioIdAndEstadoOrderByFechaInicioDesc(
+                                usuarioId, "Activa");
+
+        model.addAttribute("suscripcionActual", suscripcion.orElse(null));
+
         return "perfil";
+    }
+
+        @GetMapping("/perfil/planes")
+    public String mostrarPlanes(HttpSession session, Model model,
+                                RedirectAttributes redirectAttributes) {
+
+        Long usuarioId = obtenerUsuarioId(session);
+
+        if (usuarioId == null) {
+            return "redirect:/login";
+        }
+
+        Optional<Usuario> encontrado = usuarioRepository.findById(usuarioId);
+
+        if (encontrado.isEmpty()) {
+            session.invalidate();
+            return "redirect:/login";
+        }
+
+        Usuario usuario = encontrado.get();
+
+        // Los administradores no pueden cambiar su propio plan.
+        if ("ADMIN".equalsIgnoreCase(usuario.getRol())) {
+            return "redirect:/perfil";
+        }
+
+        Optional<Suscripcion> suscripcion =
+                suscripcionRepository
+                        .findFirstByUsuarioIdAndEstadoOrderByFechaInicioDesc(
+                                usuarioId, "Activa");
+
+        if (suscripcion.isEmpty()) {
+            redirectAttributes.addFlashAttribute(
+                    "error", "No se encontró una suscripción activa para tu cuenta.");
+            return "redirect:/perfil";
+        }
+
+        PlanSuscripcion planBasico =
+                planSuscripcionRepository.findByNombre("Básico").orElse(null);
+
+        PlanSuscripcion planPremium =
+                planSuscripcionRepository.findByNombre("Premium").orElse(null);
+
+        model.addAttribute("nombreUsuario", usuario.getNombre());
+        model.addAttribute("correoUsuario", usuario.getCorreo());
+        model.addAttribute("planActual", suscripcion.get().getPlan());
+        model.addAttribute("planBasico", planBasico);
+        model.addAttribute("planPremium", planPremium);
+
+        return "perfil-planes";
     }
 
     @PostMapping("/perfil/guardar")

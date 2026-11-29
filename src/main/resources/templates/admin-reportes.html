@@ -1,3 +1,201 @@
-<!DOCTYPE html><html lang="es" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reportes de soporte - StreamFind</title><link rel="stylesheet" th:href="@{/profile-menu.css}"><link rel="stylesheet" th:href="@{/soporte.css}"></head><body>
-<header class="navbar"><a href="/home" class="brand"><span class="brand-icon">▶</span> Stream<span>Find</span></a><nav><a href="/home">Inicio</a><a href="/explorar">Explorar</a><a href="/comparar">Comparar planes</a></nav><div class="nav-right"><a class="help-current" href="/ayuda">☏ Obtener ayuda</a><details class="profile-menu"><summary><span class="profile-avatar" th:text="${session.usuarioNombre != null and !#strings.isEmpty(session.usuarioNombre) ? #strings.toUpperCase(#strings.substring(session.usuarioNombre,0,1)) : 'A'}">A</span><span th:text="${session.usuarioNombre}">Admin</span><span>▾</span></summary><div class="profile-dropdown"><a href="/perfil">Configuración de perfil</a><a href="/logout">Cerrar sesión</a></div></details></div></header>
-<main class="admin-wrap"><a href="/admin/plataformas" class="back-link">← Volver a administración</a><h1>Reportes de soporte</h1><p class="muted">Revisa las solicitudes enviadas y actualiza su estado.</p><div class="notice success" th:if="${exito}" th:text="${exito}"></div><div class="table-card"><div class="table-toolbar"><strong>Tickets recibidos</strong><input id="reportSearch" type="search" placeholder="Buscar usuario o tema…"></div><div class="table-scroll"><table><thead><tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Registrado</th><th>Acción</th></tr></thead><tbody><tr th:each="r : ${reportes}"><td th:text="${r.usuario.nombre}">Usuario</td><td th:text="${r.usuario.correo}">correo</td><td><span class="role" th:text="${r.usuario.rol == 'ADMIN' ? 'Administrador' : 'Usuario'}">Usuario</span></td><td><span class="status" th:classappend="${r.estado == 'Resuelto' ? ' resolved' : ' review'}" th:text="${r.estado}">En Revisión</span></td><td th:text="${#temporals.format(r.fechaRegistro, 'dd/MM/yyyy')}">25/10/2026</td><td><a class="read-btn" th:href="@{/admin/reportes/{id}(id=${r.id})}">Leer</a></td></tr><tr th:if="${reportes.isEmpty()}"><td colspan="6" class="empty-cell">Todavía no hay reportes registrados.</td></tr></tbody></table></div></div></main><script>const rs=document.getElementById('reportSearch');rs.addEventListener('input',()=>{const q=rs.value.toLocaleLowerCase('es');document.querySelectorAll('tbody tr').forEach(tr=>tr.style.display=tr.innerText.toLocaleLowerCase('es').includes(q)?'':'none');});</script></body></html>
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>StreamFind - Reportes de soporte</title>
+
+    <link rel="stylesheet" th:href="@{/home.css}">
+    <link rel="stylesheet" th:href="@{/profile-menu.css}">
+    <link rel="stylesheet" th:href="@{/soporte.css}">
+</head>
+
+<body class="reportes-page">
+
+
+<header class="navbar">
+    <div class="navbar-left">
+        <a href="/home" class="logo">
+            <span class="logo-icon">▶</span>
+            <span>Stream<span class="logo-blue">Find</span></span>
+        </a>
+
+        <nav class="nav-links">
+            <a href="/home">Inicio</a>
+            <a href="/explorar">Explorar</a>
+            <a href="/comparar">Comparar planes</a>
+        </nav>
+    </div>
+
+    <div class="navbar-right">
+        <a href="/ayuda" class="help-nav-link">☏ Obtener ayuda</a>
+
+        <a href="/admin/plataformas" class="admin-link">
+            Administración
+        </a>
+
+        <details class="profile-menu">
+            <summary>
+                <span class="profile-avatar"
+                    th:text="${session.usuarioNombre != null and !#strings.isEmpty(session.usuarioNombre) ? #strings.toUpperCase(#strings.substring(session.usuarioNombre,0,1)) : 'A'}">A</span>
+
+                <span th:text="${session.usuarioNombre}">Admin</span>
+
+                <span class="profile-chevron">▾</span>
+            </summary>
+
+            <div class="profile-dropdown">
+                <a href="/perfil">Configuración de perfil</a>
+                <a href="/logout" class="dropdown-logout">Cerrar sesión</a>
+            </div>
+        </details>
+    </div>
+</header>
+
+
+<main class="users-layout">
+
+    <!-- MENÚ LATERAL DE ADMINISTRACIÓN -->
+    <aside class="admin-sidebar">
+
+        <p class="sidebar-caption">ADMINISTRACIÓN</p>
+
+        <a class="sidebar-link" href="/admin/plataformas">
+            <span>▣</span> Plataformas
+        </a>
+
+        <a class="sidebar-link" href="/admin/usuarios">
+            <span>♙</span> Usuarios
+        </a>
+
+        <a class="sidebar-link" href="/admin/reportes">
+            <span>▤</span> Reportes
+        </a>
+
+        <a class="sidebar-back" href="/home">
+            ← Volver al inicio
+        </a>
+
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <section class="users-content">
+
+        <div class="contenedor">
+
+            <h1>Reportes de soporte</h1>
+
+            <p class="descripcion">
+                Revisa las solicitudes enviadas y actualiza su estado.
+            </p>
+
+            <!-- MENSAJE DE ÉXITO -->
+            <div class="notice success"
+                 th:if="${exito}"
+                 th:text="${exito}">
+            </div>
+
+            <!-- TABLA DE TICKETS -->
+            <div class="table-card">
+
+                <div class="table-toolbar">
+                    <strong>Tickets recibidos</strong>
+
+                    <input
+                        id="reportSearch"
+                        type="search"
+                        placeholder="Buscar usuario o tema...">
+                </div>
+
+                <div class="table-scroll">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Usuario</th>
+                                <th>Correo</th>
+                                <th>Rol</th>
+                                <th>Estado</th>
+                                <th>Registrado</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr th:each="r : ${reportes}">
+
+                                <td th:text="${r.usuario.nombre}">
+                                    Usuario
+                                </td>
+
+                                <td th:text="${r.usuario.correo}">
+                                    correo
+                                </td>
+
+                                <td>
+                                    <span class="role"
+                                          th:text="${r.usuario.rol == 'ADMIN' ? 'Administrador' : 'Usuario'}">
+                                        Usuario
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="status"
+                                          th:classappend="${r.estado == 'Resuelto' ? ' resolved' : ' review'}"
+                                          th:text="${r.estado}">
+                                        En Revisión
+                                    </span>
+                                </td>
+
+                                <td th:text="${#temporals.format(r.fechaRegistro, 'dd/MM/yyyy')}">
+                                    25/10/2026
+                                </td>
+
+                                <td>
+                                    <a class="read-btn"
+                                       th:href="@{/admin/reportes/{id}(id=${r.id})}">
+                                        Leer
+                                    </a>
+                                </td>
+
+                            </tr>
+
+                            <tr th:if="${reportes.isEmpty()}">
+                                <td colspan="6" class="empty-cell">
+                                    Todavía no hay reportes registrados.
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<!-- BUSCADOR DE REPORTES -->
+<script>
+    const rs = document.getElementById('reportSearch');
+
+    rs.addEventListener('input', () => {
+        const q = rs.value.toLocaleLowerCase('es');
+
+        document.querySelectorAll('tbody tr').forEach(tr => {
+            tr.style.display =
+                tr.innerText.toLocaleLowerCase('es').includes(q) ? '' : 'none';
+        });
+    });
+</script>
+
+</body>
+</html>

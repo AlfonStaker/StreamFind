@@ -1,42 +1,388 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
+
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Mis Favoritos - StreamFind</title>
+
     <link rel="stylesheet" th:href="@{/home.css}">
+    <link rel="stylesheet" th:href="@{/profile-menu.css}">
+
     <style>
-        body { background: #080c14; color: white; font-family: Arial, sans-serif; margin: 0; padding: 40px; }
-        .contenedor { max-width: 1200px; margin: auto; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 25px; margin-top: 25px; }
-        .card { background: #151a22; border-radius: 12px; overflow: hidden; padding-bottom: 15px; text-align: center; }
-        .card img { width: 100%; height: 260px; object-fit: cover; }
-        .card h3 { font-size: 16px; margin: 10px 10px 5px 10px; }
-        .btn-eliminar { background: #dc2626; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; margin-top: 10px; }
-        .btn-eliminar:hover { background: #b91c1c; }
-        .volver { color: #93c5fd; text-decoration: none; display: inline-block; margin-bottom: 20px; }
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: #080c14;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+        }
+
+        /* Contenedor principal */
+
+        .contenedor {
+            max-width: 1200px;
+            margin: 32px auto 70px;
+            padding: 0 25px;
+        }
+
+        /* Botón volver atrás */
+
+        .volver {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 16px;
+            margin-bottom: 25px;
+
+            background: #142b45;
+            color: #ffffff;
+
+            border: 1px solid #293c55;
+            border-radius: 8px;
+
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .volver:hover {
+            background: #1b3a5c;
+            border-color: #1683f8;
+            color: #ffffff;
+        }
+
+        /* Título */
+
+        .titulo-favoritos {
+            margin: 0 0 22px;
+            font-size: 28px;
+        }
+
+        .subtitulo {
+            color: #aab3c2;
+            font-size: 15px;
+            margin: -12px 0 25px;
+        }
+
+        /* Panel principal */
+
+        .favoritos-panel {
+            background: #111722;
+            border: 1px solid #202938;
+            border-radius: 18px;
+            padding: 30px;
+
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Cuadrícula */
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fill,
+                minmax(180px, 1fr)
+            );
+            gap: 22px;
+        }
+
+        /* Tarjetas */
+
+        .card {
+            background: #181f2b;
+            border: 1px solid #293344;
+            border-radius: 12px;
+            overflow: hidden;
+
+            text-align: center;
+            padding-bottom: 16px;
+
+            transition:
+                transform 0.2s,
+                border-color 0.2s,
+                background 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: #3b82f6;
+            background: #202a3a;
+        }
+
+        .card img {
+            display: block;
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+            background: #0f1520;
+        }
+
+        .card h3 {
+            color: #ffffff;
+            font-size: 16px;
+            line-height: 1.4;
+            margin: 13px 10px 8px;
+        }
+
+        .card-link {
+            display: block;
+            color: #ffffff;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .card-link h3 {
+            transition: color 0.2s;
+        }
+
+        .card-link:hover h3 {
+            color: #60a5fa;
+        }
+
+        .card-link img {
+            transition: filter 0.2s;
+        }
+
+        .card-link:hover img {
+            filter: brightness(1.08);
+        }
+
+        .card form {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Botón quitar */
+
+        .btn-eliminar {
+            background: #dc2626;
+            color: #ffffff;
+
+            border: none;
+            padding: 9px 17px;
+            border-radius: 7px;
+
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+
+            transition: background 0.2s;
+        }
+
+        .btn-eliminar:hover {
+            background: #b91c1c;
+        }
+
+        /* Lista vacía */
+
+        .sin-favoritos {
+            padding: 45px 20px;
+            text-align: center;
+
+            background: #181f2b;
+            border: 1px solid #293344;
+            border-radius: 12px;
+        }
+
+        .sin-favoritos h2 {
+            margin: 0 0 12px;
+            font-size: 21px;
+        }
+
+        .sin-favoritos p {
+            color: #aab3c2;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        /* Adaptación a móviles */
+
+        @media (max-width: 600px) {
+            body {
+                padding: 25px 15px;
+            }
+
+            .favoritos-panel {
+                padding: 18px;
+            }
+
+            .titulo-favoritos {
+                font-size: 24px;
+            }
+
+            .grid {
+                grid-template-columns: repeat(
+                    auto-fill,
+                    minmax(135px, 1fr)
+                );
+                gap: 14px;
+            }
+
+            .card img {
+                height: 210px;
+            }
+        }
     </style>
 </head>
+
 <body>
-<div class="contenedor">
-    <a href="/home" class="volver">&larr; Volver al inicio</a>
-    <h1>Mi Lista de Favoritos</h1>
 
-    <div th:if="${favoritos.isEmpty()}" style="color: #aaa; margin-top: 30px;">
-        <p>Aún no tienes títulos guardados en tus favoritos.</p>
-    </div>
+        <!-- NAVBAR-->
 
-    <div class="grid" th:if="${!favoritos.isEmpty()}">
-        <div class="card" th:each="fav : ${favoritos}">
-            <img th:if="${fav.poster != null}" th:src="${fav.poster}" th:alt="${fav.titulo}">
-            <h3 th:text="${fav.titulo}">Título</h3>
-            
-            <form action="/favoritos/eliminar" method="POST" onsubmit="return confirm('¿Deseas quitar este título de favoritos?');">
-                <input type="hidden" name="tmdbId" th:value="${fav.tmdbId}">
-                <button type="submit" class="btn-eliminar">Quitar</button>
-            </form>
+    <header class="navbar">
+
+        <div class="navbar-left">
+
+            <a href="/home" class="logo">
+
+                <span class="logo-icon">▶</span>
+
+                <span>
+                    Stream<span class="logo-blue">Find</span>
+                </span>
+
+            </a>
+
+            <nav class="nav-links">
+                <a href="/home" >
+                    Inicio
+                </a>
+
+                <a href="/explorar">
+                    Explorar
+                </a>
+
+                <a href="/comparar">
+                    Comparar planes
+                </a>
+
+                <a href="/favoritos" class="active">
+                    Mis favoritos
+                </a>
+
+            </nav>
+
         </div>
-    </div>
+
+
+        <div class="navbar-right">
+            <a href="/ayuda" class="help-nav-link">☏ Obtener ayuda</a>
+            <a th:if="${session.usuarioRol == 'ADMIN'}"
+               href="/admin/plataformas" class="admin-link">Administración</a>
+
+            <details class="profile-menu">
+                <summary aria-label="Abrir menú del perfil">
+                    <span class="profile-avatar"
+                          th:text="${session.usuarioNombre != null and !#strings.isEmpty(session.usuarioNombre) ? #strings.toUpperCase(#strings.substring(session.usuarioNombre, 0, 1)) : 'U'}">U</span>
+                    <span th:text="${session.usuarioNombre != null ? session.usuarioNombre : 'Usuario'}">Usuario</span>
+                    <span class="profile-chevron">▾</span>
+                </summary>
+                <div class="profile-dropdown">
+                    <a href="/perfil">Configuración de perfil</a>
+                    <a href="/logout" class="dropdown-logout">Cerrar sesión</a>
+                </div>
+            </details>
+        </div>
+
+    </header>
+
+<div class="contenedor">
+
+    <!-- Volver a la página anterior -->
+    <a href="javascript:void(0)"
+       class="volver"
+       onclick="if (history.length > 1) { history.back(); } else { location.href='/home'; }">
+
+        ← Volver atrás
+
+    </a>
+
+    <h1 class="titulo-favoritos">
+        Mi Lista de Favoritos
+    </h1>
+
+    <p class="subtitulo">
+        Aquí puedes consultar y administrar tus películas y series guardadas.
+    </p>
+
+    <!-- Panel de favoritos -->
+    <div class="favoritos-panel">
+
+        <!-- Cuando no existen favoritos -->
+        <div class="sin-favoritos"
+             th:if="${favoritos.isEmpty()}">
+
+            <h2>Aún no tienes favoritos</h2>
+
+            <p>
+                Explora nuestro catálogo y guarda las películas
+                y series que más te interesen.
+            </p>
+
+        </div>
+
+        <!-- Tarjetas de favoritos -->
+        <div class="grid"
+             th:if="${!favoritos.isEmpty()}">
+
+            
+    <div class="card"
+     th:each="fav : ${favoritos}">
+
+    <!-- Enlace a la información de la película o serie -->
+    <a class="card-link"
+       th:href="@{/detalle(
+           id=${fav.tmdbId},
+           tipo=${fav.tipo},
+           titulo=${fav.titulo},
+           poster=${fav.poster}
+       )}">
+
+        <img th:if="${fav.poster != null}"
+             th:src="${fav.poster}"
+             th:alt="${fav.titulo}">
+
+        <h3 th:text="${fav.titulo}">
+            Título
+        </h3>
+
+    </a>
+
+    <!-- Botón para quitar de favoritos -->
+    <form action="/favoritos/eliminar"
+          method="POST"
+          onsubmit="return confirm('¿Deseas quitar este título de favoritos?');">
+
+        <input type="hidden"
+               name="tmdbId"
+               th:value="${fav.tmdbId}">
+
+        <button type="submit"
+                class="btn-eliminar">
+            Quitar
+        </button>
+
+    </form>
+
 </div>
+
+
+        </div>
+
+    </div>
+
+</div>
+
 </body>
 </html>

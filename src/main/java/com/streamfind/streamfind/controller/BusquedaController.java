@@ -90,6 +90,7 @@ public class BusquedaController {
         var plataformas = tmdbService.obtenerPlataformasDisponibles(id, tipo);
         var detalle = tmdbService.obtenerDetalle(id, tipo);
         var reparto = tmdbService.obtenerReparto(id, tipo);
+        var trailer = tmdbService.obtenerTrailer(id, tipo);
 
         model.addAttribute("id", id);
         model.addAttribute("titulo", titulo);
@@ -99,6 +100,7 @@ public class BusquedaController {
         model.addAttribute("plataformas", plataformas);
         model.addAttribute("detalleTmdb", detalle);
         model.addAttribute("reparto", reparto);
+        model.addAttribute("trailer", trailer);
 
         return "detalle";
     }

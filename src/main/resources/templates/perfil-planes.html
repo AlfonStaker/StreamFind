@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamFind - Cambiar plan</title>
+
+    <link rel="stylesheet" th:href="@{/home.css}">
+    <link rel="stylesheet" th:href="@{/profile-menu.css}">
+    <link rel="stylesheet" th:href="@{/perfil.css}">
+    <link rel="stylesheet" th:href="@{/perfil-planes.css}">
+</head>
+<body>
+
+<header class="navbar">
+    <div class="navbar-left">
+        <a href="/home" class="logo">
+            <span class="logo-icon">▶</span>
+            <span>Stream<span class="logo-blue">Find</span></span>
+        </a>
+
+        <nav class="nav-links">
+            <a href="/home">Inicio</a>
+            <a href="/explorar">Explorar</a>
+            <a href="/comparar">Comparar planes</a>
+            <a href="/favoritos">Mis favoritos</a>
+        </nav>
+    </div>
+
+    <div class="navbar-right">
+        <a href="/ayuda" class="help-nav-link">☏ Obtener ayuda</a>
+
+        <details class="profile-menu">
+            <summary aria-label="Menú del perfil">
+                <span class="profile-avatar"
+                      th:text="${#strings.isEmpty(nombreUsuario) ? 'U' : #strings.toUpperCase(#strings.substring(nombreUsuario,0,1))}">U</span>
+                <span th:text="${nombreUsuario}">Usuario</span>
+                <span class="profile-chevron">▾</span>
+            </summary>
+
+            <div class="profile-dropdown">
+                <a href="/perfil">Configuración de perfil</a>
+                <a href="/logout" class="dropdown-logout">Cerrar sesión</a>
+            </div>
+        </details>
+    </div>
+</header>
+
+<main class="change-plan-page">
+
+    <a href="/perfil" class="back-profile">← Volver a mi perfil</a>
+
+    <section class="change-plan-heading">
+        <h1>Cambiar mi plan</h1>
+        <p>Selecciona el plan que deseas contratar.</p>
+    </section>
+
+    <div class="current-plan-message">
+        Tu plan actual:
+        <strong th:text="${planActual.nombre}">Gratis</strong>
+    </div>
+
+    <div class="premium-message"
+         th:if="${planActual.nombre == 'Premium'}">
+        Ya tienes el plan Premium, el nivel más alto de StreamFind.
+        No necesitas realizar otro pago.
+    </div>
+
+    <div class="available-plans">
+
+        <!-- PLAN BÁSICO -->
+        <article class="selectable-plan"
+                 th:classappend="${planActual.nombre == 'Básico' or planActual.nombre == 'Premium'} ? ' plan-disabled' : ''">
+
+            <div class="plan-content">
+                <span class="plan-brand">StreamFind</span>
+                <h2>Plan Básico</h2>
+
+                <strong class="plan-price">
+                    S/
+                    <span th:text="${#numbers.formatDecimal(planBasico.precioMensual,1,2)}">12.00</span>
+                </strong>
+
+                <span class="plan-period">por mes</span>
+
+                <span class="current-plan-label"
+                      th:if="${planActual.nombre == 'Básico'}">
+                    TU PLAN ACTUAL
+                </span>
+
+                <button type="button"
+                        class="choose-plan-button"
+                        th:if="${planActual.nombre == 'Gratis'}"
+                        th:data-plan-id="${planBasico.id}"
+                        th:data-plan-name="'StreamFind Básico'"
+                        th:data-plan-price="${#numbers.formatDecimal(planBasico.precioMensual,1,2)}"
+                        onclick="abrirVentanaPago(this)">
+                    ELEGIR PLAN
+                </button>
+
+                <button type="button"
+                        class="choose-plan-button disabled-button"
+                        th:if="${planActual.nombre != 'Gratis'}"
+                        disabled>
+                    NO DISPONIBLE
+                </button>
+            </div>
+        </article>
+
+        <!-- PLAN PREMIUM -->
+        <article class="selectable-plan premium-plan"
+                 th:classappend="${planActual.nombre == 'Premium'} ? ' plan-disabled' : ''">
+
+            <div class="plan-content">
+                <span class="plan-brand">StreamFind</span>
+                <h2>Plan Premium</h2>
+
+                <strong class="plan-price">
+                    S/
+                    <span th:text="${#numbers.formatDecimal(planPremium.precioMensual,1,2)}">15.90</span>
+                </strong>
+
+                <span class="plan-period">por mes</span>
+
+                <span class="current-plan-label"
+                      th:if="${planActual.nombre == 'Premium'}">
+                    TU PLAN ACTUAL
+                </span>
+
+                <button type="button"
+                        class="choose-plan-button"
+                        th:if="${planActual.nombre != 'Premium'}"
+                        th:data-plan-id="${planPremium.id}"
+                        th:data-plan-name="'StreamFind Premium'"
+                        th:data-plan-price="${#numbers.formatDecimal(planPremium.precioMensual,1,2)}"
+                        onclick="abrirVentanaPago(this)">
+                    ELEGIR PLAN
+                </button>
+
+                <button type="button"
+                        class="choose-plan-button disabled-button"
+                        th:if="${planActual.nombre == 'Premium'}"
+                        disabled>
+                    PLAN ACTUAL
+                </button>
+            </div>
+        </article>
+
+    </div>
+
+    <p class="plan-note">
+        Los pagos son simulados con fines demostrativos.
+        La renovación de las suscripciones es manual.
+    </p>
+
+</main>
+
+<!-- VENTANA DE PAGO -->
+<div id="paymentModal" class="payment-modal">
+
+    <div class="payment-modal-content">
+
+        <button type="button"
+                class="payment-close"
+                onclick="cerrarVentanaPago()">×</button>
+
+        <h2>Pago de suscripción</h2>
+
+        <p class="payment-description">
+            Completa los siguientes datos para cambiar tu plan.
+        </p>
+
+        <div class="payment-plan">
+            <span>PLAN SELECCIONADO</span>
+            <h3 id="paymentPlanName">StreamFind Básico</h3>
+            <strong id="paymentPlanPrice">S/ 12.00</strong>
+            <small>Suscripción mensual</small>
+        </div>
+
+        <form action="/suscripcion/confirmar" method="post">
+
+            <input type="hidden"
+                   name="planId"
+                   id="paymentPlanId">
+
+            <label for="paymentEmail">Correo electrónico</label>
+            <input type="email"
+                   id="paymentEmail"
+                   name="correo"
+                   th:value="${correoUsuario}"
+                   maxlength="100"
+                   required>
+
+            <label for="paymentCard">Número de tarjeta (9 dígitos)</label>
+            <input type="text"
+                   id="paymentCard"
+                   name="numeroTarjeta"
+                   placeholder="123456789"
+                   inputmode="numeric"
+                   pattern="[0-9]{9}"
+                   maxlength="9"
+                   minlength="9"
+                   required>
+
+            <button type="submit" class="payment-confirm-button">
+                CONFIRMAR PAGO
+            </button>
+        </form>
+
+        <p class="payment-disclaimer">
+            Pago ficticio para demostración.
+            No se realizará ningún cobro real.
+        </p>
+
+    </div>
+</div>
+
+<script>
+    function abrirVentanaPago(boton) {
+
+        document.getElementById("paymentPlanId").value =
+            boton.dataset.planId;
+
+        document.getElementById("paymentPlanName").textContent =
+            boton.dataset.planName;
+
+        document.getElementById("paymentPlanPrice").textContent =
+            "S/ " + boton.dataset.planPrice;
+
+        document.getElementById("paymentCard").value = "";
+
+        document.getElementById("paymentModal").classList.add("active");
+    }
+
+    function cerrarVentanaPago() {
+        document.getElementById("paymentModal").classList.remove("active");
+    }
+
+    document.getElementById("paymentModal").addEventListener("click", function(event) {
+        if (event.target === this) {
+            cerrarVentanaPago();
+        }
+    });
+
+    document.getElementById("paymentCard").addEventListener("input", function() {
+        this.value = this.value.replace(/[^0-9]/g, "").slice(0, 9);
+    });
+</script>
+
+</body>
+</html>

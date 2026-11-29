@@ -4,329 +4,118 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet"th:href="@{/detalle.css}">
+    <link rel="stylesheet"th:href="@{/home.css}">
+    <link rel="stylesheet" th:href="@{/profile-menu.css}">
 
     <title th:text="${titulo} + ' - StreamFind'">
         Detalle - StreamFind
     </title>
-
-    <style>
-
-    * {
-        box-sizing: border-box;
-    }
-
-    body {
-        margin: 0;
-        font-family: Arial, sans-serif;
-        background: #080c14;
-        color: #ffffff;
-        min-height: 100vh;
-    }
-
-    .detalle-container {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 40px 30px 70px;
-    }
-
-    /* Botón volver */
-
-    .volver {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        margin-bottom: 35px;
-        color: #ffffff;
-        text-decoration: none;
-        font-size: 15px;
-        transition: 0.2s;
-    }
-
-    .volver:hover {
-        color: #3b82f6;
-    }
-
-    /* Tarjeta principal */
-
-    .detalle {
-        display: grid;
-        grid-template-columns: 300px 1fr;
-        gap: 50px;
-        background: #111722;
-        border: 1px solid #202938;
-        border-radius: 18px;
-        padding: 35px;
-        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.35);
-    }
-
-    /* Poster */
-
-    .poster {
-        width: 100%;
-        max-width: 300px;
-        border-radius: 14px;
-        display: block;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
-    }
-
-    /* Información */
-
-    .informacion {
-        padding-top: 5px;
-    }
-
-    .informacion h1 {
-        margin: 0 0 15px;
-        font-size: 38px;
-        line-height: 1.15;
-    }
-
-    .meta {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        color: #aab3c2;
-        font-size: 16px;
-        margin-bottom: 38px;
-    }
-
-    /* Plataformas */
-
-    .plataformas-titulo {
-        margin: 0 0 20px;
-        font-size: 24px;
-    }
-
-    .plataformas {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 18px;
-    }
-
-    .plataforma {
-        width: 110px;
-        min-height: 125px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        padding: 12px;
-        background: #181f2b;
-        border: 1px solid #293344;
-        border-radius: 14px;
-        color: #ffffff;
-        text-decoration: none;
-        transition:
-            transform 0.2s,
-            border-color 0.2s,
-            background 0.2s;
-    }
-
-    .plataforma:hover {
-        transform: translateY(-4px);
-        border-color: #3b82f6;
-        background: #202a3a;
-    }
-
-    .plataforma-logo {
-        width: 62px;
-        height: 62px;
-        object-fit: contain;
-        border-radius: 12px;
-        background: #ffffff;
-        padding: 6px;
-    }
-
-    .plataforma span {
-        font-size: 14px;
-        text-align: center;
-    }
-
-    /* Sin disponibilidad */
-
-    .sin-plataformas {
-        display: inline-block;
-        margin: 0;
-        padding: 15px 18px;
-        background: #181f2b;
-        border: 1px solid #293344;
-        border-radius: 10px;
-        color: #aab3c2;
-        line-height: 1.5;
-    }
-
-    /* Atribución */
-
-    .atribucion {
-        margin-top: 25px;
-        color: #737d8e;
-        font-size: 12px;
-        line-height: 1.5;
-    }
-
-
-    /* Información detallada */
-    .seccion-detalle {
-        margin-top: 30px;
-        padding-top: 25px;
-        border-top: 1px solid #293344;
-    }
-
-    .seccion-detalle h2 {
-        margin: 0 0 15px;
-        font-size: 24px;
-    }
-
-    .sinopsis {
-        color: #c5cedc;
-        line-height: 1.7;
-        max-width: 850px;
-    }
-
-    .datos-detalle {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        margin-top: 18px;
-    }
-
-    .dato {
-        background: #181f2b;
-        border: 1px solid #293344;
-        border-radius: 10px;
-        padding: 10px 14px;
-        color: #c5cedc;
-    }
-
-    .generos {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin-top: 14px;
-    }
-
-    .genero {
-        background: #202a3a;
-        color: #93c5fd;
-        border-radius: 999px;
-        padding: 7px 12px;
-        font-size: 13px;
-    }
-
-    .reparto {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-        gap: 15px;
-    }
-
-    .actor {
-        background: #181f2b;
-        border: 1px solid #293344;
-        border-radius: 12px;
-        overflow: hidden;
-    }
-
-    .actor img {
-        width: 100%;
-        height: 190px;
-        object-fit: cover;
-        display: block;
-        background: #0f1520;
-    }
-
-    .actor-sin-foto {
-        height: 190px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #737d8e;
-        background: #0f1520;
-        font-size: 13px;
-    }
-
-    .actor-info {
-        padding: 12px;
-    }
-
-    .actor-nombre {
-        font-weight: bold;
-        margin-bottom: 5px;
-    }
-
-    .actor-personaje {
-        color: #9ca3af;
-        font-size: 13px;
-        line-height: 1.4;
-    }
-
-    /* Responsive */
-
-    @media (max-width: 800px) {
-
-        .detalle-container {
-            padding: 25px 18px 50px;
-        }
-
-        .detalle {
-            grid-template-columns: 1fr;
-            gap: 30px;
-            padding: 25px;
-        }
-
-        .poster {
-            max-width: 240px;
-            margin: 0 auto;
-        }
-
-        .informacion h1 {
-            font-size: 30px;
-        }
-
-    }
-
-    @media (max-width: 500px) {
-
-        .detalle {
-            padding: 20px;
-        }
-
-        .informacion h1 {
-            font-size: 26px;
-        }
-
-        .plataformas {
-            gap: 12px;
-        }
-
-        .plataforma {
-            width: 100px;
-        }
-
-    }
-
-</style>
 </head>
 
 <body>
 
+
+    <!-- NAVBAR-->
+
+    <header class="navbar">
+
+        <div class="navbar-left">
+
+            <a href="/home" class="logo">
+
+                <span class="logo-icon">▶</span>
+
+                <span>
+                    Stream<span class="logo-blue">Find</span>
+                </span>
+
+            </a>
+
+            <nav class="nav-links">
+                <a href="/home" class="active">
+                    Inicio
+                </a>
+
+                <a href="/explorar">
+                    Explorar
+                </a>
+
+                <a href="/comparar">
+                    Comparar planes
+                </a>
+
+                <a href="/favoritos">
+                    Mis favoritos
+                </a>
+
+            </nav>
+
+        </div>
+
+
+        <div class="navbar-right">
+            <a href="/ayuda" class="help-nav-link">☏ Obtener ayuda</a>
+            <a th:if="${session.usuarioRol == 'ADMIN'}"
+               href="/admin/plataformas" class="admin-link">Administración</a>
+
+            <details class="profile-menu">
+                <summary aria-label="Abrir menú del perfil">
+                    <span class="profile-avatar"
+                          th:text="${session.usuarioNombre != null and !#strings.isEmpty(session.usuarioNombre) ? #strings.toUpperCase(#strings.substring(session.usuarioNombre, 0, 1)) : 'U'}">U</span>
+                    <span th:text="${session.usuarioNombre != null ? session.usuarioNombre : 'Usuario'}">Usuario</span>
+                    <span class="profile-chevron">▾</span>
+                </summary>
+                <div class="profile-dropdown">
+                    <a href="/perfil">Configuración de perfil</a>
+                    <a href="/logout" class="dropdown-logout">Cerrar sesión</a>
+                </div>
+            </details>
+        </div>
+
+    </header>
+
 <div class="detalle-container">
 
-    <a href="/home" class="volver">
-        ← Volver al inicio
+    <a href="javascript:history.back()" class="back-link">
+    <span>←</span> Volver atrás
     </a>
 
     <div class="detalle">
 
-        <!-- Poster -->
-        <div>
-            <img
-                th:if="${poster != null}"
-                th:src="${poster}"
-                th:alt="${titulo}"
-                class="poster">
-        </div>
+        <!-- COLUMNA IZQUIERDA: póster y reparto -->
+        <section class="columna-izquierda">
+            <div class="poster-contenedor">
+                <img
+                    th:if="${poster != null}"
+                    th:src="${poster}"
+                    th:alt="${titulo}"
+                    class="poster">
+            </div>
 
+            <div class="seccion-detalle" th:if="${reparto != null and !reparto.isEmpty()}">
+                <h2>Reparto principal</h2>
+
+                <div class="reparto">
+                    <div class="actor" th:each="actor : ${reparto}">
+                        <img th:if="${actor.foto != null}"
+                             th:src="${actor.foto}"
+                             th:alt="${actor.nombre}">
+                        <div class="actor-sin-foto" th:if="${actor.foto == null}">
+                            Sin fotografía
+                        </div>
+
+                        <div class="actor-info">
+                            <div class="actor-nombre" th:text="${actor.nombre}">Actor</div>
+                            <div class="actor-personaje" th:text="${actor.personaje}">Personaje</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- COLUMNA CENTRAL: información y disponibilidad -->
+        <section class="columna-central">
         <!-- Información -->
         <div class="informacion">
 
@@ -377,27 +166,9 @@
                     <span class="genero" th:each="genero : ${detalleTmdb.generos}" th:text="${genero}">Drama</span>
                 </div>
             </div>
+        </div>
 
-            <div class="seccion-detalle" th:if="${reparto != null and !reparto.isEmpty()}">
-                <h2>Reparto principal</h2>
-
-                <div class="reparto">
-                    <div class="actor" th:each="actor : ${reparto}">
-                        <img th:if="${actor.foto != null}"
-                             th:src="${actor.foto}"
-                             th:alt="${actor.nombre}">
-                        <div class="actor-sin-foto" th:if="${actor.foto == null}">
-                            Sin fotografía
-                        </div>
-
-                        <div class="actor-info">
-                            <div class="actor-nombre" th:text="${actor.nombre}">Actor</div>
-                            <div class="actor-personaje" th:text="${actor.personaje}">Personaje</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
+            <div class="disponibilidad">
             <h2 class="plataformas-titulo">
                 Disponible en Perú
             </h2>
@@ -444,16 +215,92 @@
                     ★ Agregar a favoritos
                 </button>
             </form>
-
-            <p class="atribucion">
+                <p class="atribucion">
                 Disponibilidad de plataformas proporcionada mediante datos de JustWatch.
-            </p>
+                </p>
+            </div>
+        </section>
 
+
+                <!-- COLUMNA DERECHA: tráiler y reproductor de StreamFind -->
+                <section class="columna-reproductores">
+
+                    <!-- TRÁILER DE YOUTUBE -->
+                    <div class="reproductor-placeholder">
+
+                        <iframe
+                            th:if="${trailer != null and !#strings.isEmpty(trailer)}"
+                            th:src="${trailer}"
+                            title="Tráiler de la película o serie"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowfullscreen>
+                        </iframe>
+
+                        <div th:if="${trailer == null or #strings.isEmpty(trailer)}"
+                            class="sin-trailer">
+                            <span class="reproductor-icono">▶</span>
+                            <h2>Tráiler no disponible</h2>
+                            <p>No encontramos un tráiler para este título.</p>
+                        </div>
+
+                    </div>
+
+                    <!-- REPRODUCTOR DE VÍDEO LOCAL -->
+                    <div class="seccion-reproductor-video">
+
+                        <!-- Selector visible solamente para series -->
+                        <div class="selector-episodios" th:if="${tipo == 'Serie'}">
+                            <label for="episodio">Reproducir contenido</label>
+
+                            <select id="episodio" onchange="cambiarEpisodio()">
+                                <option value="/img/partidadota_Cap1.mp4" selected>
+                                    Capítulo 1
+                                </option>
+                                <option value="/img/partidadota_Cap2.mp4">
+                                    Capítulo 2
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- Título para películas -->
+                        <h2 th:if="${tipo != 'Serie'}">Reproducir contenido</h2>
+
+                        <video id="reproductorContenido"
+                            controls
+                            preload="metadata"
+                            playsinline
+                            th:poster="${poster}">
+
+                            <source id="fuenteVideo"
+                                    th:src="${tipo == 'Serie' ? '/img/partidadota_Cap1.mp4' : '/img/partidadota2.mp4'}"
+                                    type="video/mp4">
+
+                            Tu navegador no puede reproducir este vídeo.
+                        </video>
+
+                        <p class="texto-reproductor">
+                            Reproducción de demostración de StreamFind.
+                        </p>
+
+                    </div>
+
+                    <script>
+                        function cambiarEpisodio() {
+                            const selector = document.getElementById("episodio");
+                            const reproductor = document.getElementById("reproductorContenido");
+                            const fuente = document.getElementById("fuenteVideo");
+
+                            fuente.src = selector.value;
+
+                            reproductor.load();
+                            reproductor.play();
+                        }
+                    </script>
+
+                </section>
+
+            </div>
         </div>
 
-    </div>
-
-</div>
-
-</body>
+    </body>
 </html>
